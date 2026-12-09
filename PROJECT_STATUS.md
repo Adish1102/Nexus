@@ -1,12 +1,12 @@
 # NEXUS — Project Status
 
 > Rule 5: This document is updated after every completed milestone.
-> Last updated: Phase 0, Task 0.1
+> Last updated: Phase 0, Task 0.1 completed
 
 ## Current Phase
 
 **Phase 0: Project planning and environment setup**
-Current task: Task 0.1 — Workspace Scaffolding (in progress)
+Current task: Task 0.1 — Workspace Scaffolding (completed)
 
 ## Completed Phases
 
@@ -29,7 +29,7 @@ Current task: Task 0.1 — Workspace Scaffolding (in progress)
 
 | Task | Status | Notes |
 |---|---|---|
-| 0.1 Workspace scaffolding | In progress | Directory structure, config files, git init |
+| 0.1 Workspace scaffolding | Completed | Commit 20ce346; uv + Python 3.11.16 verified |
 | 0.2 Dependency installation | Not started | Full ML/data stack via uv |
 | 0.3 Dataset download & verification | Not started | Olist CSVs into data/raw |
 
@@ -61,7 +61,7 @@ Not yet created (Phase 2).
 
 ## Pending Tasks
 
-- [ ] Task 0.1: verify scaffolding (uv sync, git init, commit)
+- [x] Task 0.1: verify scaffolding (uv sync, git init, commit)
 - [ ] Task 0.2: install full dependency stack
 - [ ] Task 0.3: download and verify Olist dataset
 
@@ -78,3 +78,4 @@ Not yet created (Phase 2).
 | ADR-003 | Modular monolith in one repo | Microservices are premature complexity at this stage |
 | ADR-004 | Local PostgreSQL 18 for dev | Already installed; Docker reserved for Neo4j/full-stack deploy |
 | ADR-005 | src/ layout with `nexus` package | Import discipline, testability, no accidental path issues |
+| ADR-006 | .gitignore ignores data contents, not directories | Git cannot re-include files under an excluded directory; `.gitkeep` exceptions require `data/raw/*` style rules |
