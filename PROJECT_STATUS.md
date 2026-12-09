@@ -1,12 +1,12 @@
 # NEXUS — Project Status
 
 > Rule 5: This document is updated after every completed milestone.
-> Last updated: Phase 0, Task 0.1 completed
+> Last updated: Phase 0, Task 0.2 completed
 
 ## Current Phase
 
 **Phase 0: Project planning and environment setup**
-Current task: Task 0.1 — Workspace Scaffolding (completed)
+Current task: Task 0.2 — Dependency installation (completed)
 
 ## Completed Phases
 
@@ -30,7 +30,7 @@ Current task: Task 0.1 — Workspace Scaffolding (completed)
 | Task | Status | Notes |
 |---|---|---|
 | 0.1 Workspace scaffolding | Completed | Commit 20ce346; uv + Python 3.11.16 verified |
-| 0.2 Dependency installation | Not started | Full ML/data stack via uv |
+| 0.2 Dependency installation | Completed | Data/ML/backend/notebook stack installed; all imports verified |
 | 0.3 Dataset download & verification | Not started | Olist CSVs into data/raw |
 
 ## Files Created
@@ -49,11 +49,21 @@ Current task: Task 0.1 — Workspace Scaffolding (completed)
 
 ## Dependencies
 
-| Package | Version policy | Purpose |
+Installed via `uv add` (2026-12-10), all import-verified:
+
+| Group | Packages (key versions) | Used by |
 |---|---|---|
-| (initial) none beyond stdlib | — | Task 0.1 only; full stack added in Task 0.2 |
+| Data engineering | pandas 3.1.2, numpy 2.4.6, sqlalchemy 2.1.10, psycopg 3.3.10, pydantic-settings 2.16.4 | Modules A, B |
+| Data science | scipy 1.17.1, statsmodels 0.15.0, scikit-learn 1.9.1, xgboost 3.2.0, lightgbm 4.7.0, shap 0.51.0 | Modules C, E, G |
+| Backend | fastapi 0.166.0, uvicorn 0.56.0, pydantic 2.14.4 | Module J |
+| Notebooks | jupyter 1.1.1, ipykernel 7.4.0 | Phase 1 EDA |
+| Dev tools | pytest 9.2.0, ruff 0.17.6 (dependency-groups) | Testing, linting |
+
+Deferred: airflow (Phase 2, Docker), mlflow/evidently (Phase 5/10), langgraph/pgvector (Phase 8), neo4j (Phase 9), aws (Phase 10).
 
 Python pinned to **3.11** via `pyproject.toml` (managed by uv).
+
+**Note:** pandas 3.x is a major release (CoW default, stricter dtypes). If Phase 1 surfaces API breaks, we pin `pandas<3` deliberately (ADR to be recorded then if it happens).
 
 ## Database Schema
 
@@ -62,7 +72,7 @@ Not yet created (Phase 2).
 ## Pending Tasks
 
 - [x] Task 0.1: verify scaffolding (uv sync, git init, commit)
-- [ ] Task 0.2: install full dependency stack
+- [x] Task 0.2: install full dependency stack
 - [ ] Task 0.3: download and verify Olist dataset
 
 ## Known Issues
@@ -79,3 +89,5 @@ Not yet created (Phase 2).
 | ADR-004 | Local PostgreSQL 18 for dev | Already installed; Docker reserved for Neo4j/full-stack deploy |
 | ADR-005 | src/ layout with `nexus` package | Import discipline, testability, no accidental path issues |
 | ADR-006 | .gitignore ignores data contents, not directories | Git cannot re-include files under an excluded directory; `.gitkeep` exceptions require `data/raw/*` style rules |
+| ADR-007 | Install deps in phase-sized groups, defer infra tools | Airflow/MLflow/LangGraph each alter the environment; absorbing them early adds risk with no immediate use (Rule 10) |
+| ADR-008 | psycopg v3 instead of psycopg2 | Actively maintained, first-class SQLAlchemy 2.0 support; psycopg2 is in maintenance mode |
