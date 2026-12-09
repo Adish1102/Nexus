@@ -1,0 +1,82 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# uv
+uv.lock.bak
+
+# Environment variables (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data (raw data is immutable and too large for git)
+# Note: ignore contents, not the directories themselves, so .gitkeep can be tracked
+data/raw/*
+data/staging/*
+data/external/*
+*.csv
+*.parquet
+*.pkl
+*.joblib
+
+# Exception: keep data placeholders and docs
+!data/**/.gitkeep
+!docs/**/*.csv
+
+# ML artifacts
+mlruns/
+mlartifacts/
+models/*.pkl
+models/*.joblib
+models/*.onnx
+checkpoints/
+
+# Logs
+logs/*
+*.log
+!logs/.gitkeep
+
+# Database
+*.sqlite3
+*.db
+
+# Power BI temp
+*.pbix.lock
+
+# OS
+$RECYCLE.BIN/
