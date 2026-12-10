@@ -1,18 +1,19 @@
 # NEXUS — Project Status
 
 > Rule 5: This document is updated after every completed milestone.
-> Last updated: Phase 0, Task 0.3 completed — Phase 0 COMPLETE
+> Last updated: Phase 1, Task 1.1 completed
 
 ## Current Phase
 
-**Phase 0: Project planning and environment setup — COMPLETE**
-Next: Phase 1, Task 1.1 (dataset understanding: data dictionary & grain analysis)
+**Phase 1: Dataset understanding and EDA**
+Current task: Task 1.1 — Data dictionary & grain/PK/FK analysis (completed)
 
 ## Completed Phases
 
 | Phase | Status | Completed On |
 |---|---|---|
 | Phase 0: Planning & environment setup | **Complete** | 2026-12-10 |
+| Phase 1: Dataset understanding and EDA | In progress | — |
 | Phase 1: Dataset understanding and EDA | Not started | — |
 | Phase 2: PostgreSQL schema and ETL | Not started | — |
 | Phase 3: SQL analytics and Power BI | Not started | — |
@@ -32,6 +33,7 @@ Next: Phase 1, Task 1.1 (dataset understanding: data dictionary & grain analysis
 | 0.1 Workspace scaffolding | Completed | Commit 20ce346; uv + Python 3.11.16 verified |
 | 0.2 Dependency installation | Completed | Data/ML/backend/notebook stack installed; all imports verified |
 | 0.3 Dataset download & verification | Completed | 9/9 CSVs parsed; observed facts recorded below; 11 tests pass |
+| 1.1 Data dictionary & grain/PK/FK analysis | Completed | `docs/data_dictionary.md` from observed profiler output; 25 tests pass |
 
 ## Files Created
 
@@ -95,8 +97,12 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 ## Files Created (Phase 0)
 
 - `src/nexus/ingestion/dataset_check.py` — reusable raw CSV verification script
+- `src/nexus/ingestion/profile_dataset.py` — empirical PK/FK/grain profiler
+- `docs/data_dictionary.md` — Phase 1.1 deliverable (all observed facts)
 - `tests/unit/test_dataset_check.py` — 6 unit tests (fixtures, no real data)
+- `tests/unit/test_profile_dataset.py` — 7 unit tests for key/FK checks
 - `tests/data_validation/test_raw_dataset.py` — 5 tests encoding observed dataset facts
+- `tests/data_validation/test_key_profile.py` — 7 tests proving data-dictionary claims
 
 ## Pending Tasks
 
@@ -104,10 +110,10 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 - [x] Task 0.2: install full dependency stack
 - [x] Task 0.3: download and verify Olist dataset
 
-### Phase 1 next
-- [ ] Task 1.1: data dictionary + grain/PK/FK analysis (`docs/data_dictionary.md`)
-- [ ] Task 1.2: deep data quality profiling (duplicates, missing, inconsistencies)
-- [ ] Task 1.3: EDA notebooks
+### Phase 1
+- [x] Task 1.1: data dictionary + grain/PK/FK analysis (`docs/data_dictionary.md`)
+- [ ] Task 1.2: deep data quality profiling (missing patterns, category coverage, date inconsistencies)
+- [ ] Task 1.3: EDA notebooks (revenue trends, distributions, correlations)
 
 ## Known Issues
 
@@ -126,3 +132,4 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 | ADR-007 | Install deps in phase-sized groups, defer infra tools | Airflow/MLflow/LangGraph each alter the environment; absorbing them early adds risk with no immediate use (Rule 10) |
 | ADR-008 | psycopg v3 instead of psycopg2 | Actively maintained, first-class SQLAlchemy 2.0 support; psycopg2 is in maintenance mode |
 | ADR-009 | Raw layer = `data/raw/*.csv`, gitignored, immutable | Raw data is evidence; cleaning happens in staging (Phase 2). Git tracks code + tests, not 130MB of CSVs |
+| ADR-010 | Data dictionary claims enforced by tests | `test_key_profile.py` fails if re-downloaded data contradicts documented grain/keys — docs cannot silently rot |
