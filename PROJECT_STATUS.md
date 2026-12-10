@@ -1,12 +1,12 @@
 # NEXUS — Project Status
 
 > Rule 5: This document is updated after every completed milestone.
-> Last updated: Phase 1, Task 1.1 completed
+> Last updated: Phase 1, Task 1.2 completed
 
 ## Current Phase
 
 **Phase 1: Dataset understanding and EDA**
-Current task: Task 1.1 — Data dictionary & grain/PK/FK analysis (completed)
+Current task: Task 1.2 — Deep data quality profiling (completed)
 
 ## Completed Phases
 
@@ -34,6 +34,7 @@ Current task: Task 1.1 — Data dictionary & grain/PK/FK analysis (completed)
 | 0.2 Dependency installation | Completed | Data/ML/backend/notebook stack installed; all imports verified |
 | 0.3 Dataset download & verification | Completed | 9/9 CSVs parsed; observed facts recorded below; 11 tests pass |
 | 1.1 Data dictionary & grain/PK/FK analysis | Completed | `docs/data_dictionary.md` from observed profiler output; 25 tests pass |
+| 1.2 Deep data quality profiling | Completed | `docs/data_quality_report.md`; structural nulls proven; 31 tests pass |
 
 ## Files Created
 
@@ -98,9 +99,12 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 
 - `src/nexus/ingestion/dataset_check.py` — reusable raw CSV verification script
 - `src/nexus/ingestion/profile_dataset.py` — empirical PK/FK/grain profiler
+- `src/nexus/ingestion/quality_profile.py` — structural missingness, date invariants, money reconciliation, IQR scan
 - `docs/data_dictionary.md` — Phase 1.1 deliverable (all observed facts)
+- `docs/data_quality_report.md` — Phase 1.2 deliverable (cleaning decisions table for Phase 2)
 - `tests/unit/test_dataset_check.py` — 6 unit tests (fixtures, no real data)
 - `tests/unit/test_profile_dataset.py` — 7 unit tests for key/FK checks
+- `tests/unit/test_quality_profile.py` — 6 unit tests for quality checks
 - `tests/data_validation/test_raw_dataset.py` — 5 tests encoding observed dataset facts
 - `tests/data_validation/test_key_profile.py` — 7 tests proving data-dictionary claims
 
@@ -112,7 +116,7 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 
 ### Phase 1
 - [x] Task 1.1: data dictionary + grain/PK/FK analysis (`docs/data_dictionary.md`)
-- [ ] Task 1.2: deep data quality profiling (missing patterns, category coverage, date inconsistencies)
+- [x] Task 1.2: deep data quality profiling (`docs/data_quality_report.md`)
 - [ ] Task 1.3: EDA notebooks (revenue trends, distributions, correlations)
 
 ## Known Issues
@@ -133,3 +137,4 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 | ADR-008 | psycopg v3 instead of psycopg2 | Actively maintained, first-class SQLAlchemy 2.0 support; psycopg2 is in maintenance mode |
 | ADR-009 | Raw layer = `data/raw/*.csv`, gitignored, immutable | Raw data is evidence; cleaning happens in staging (Phase 2). Git tracks code + tests, not 130MB of CSVs |
 | ADR-010 | Data dictionary claims enforced by tests | `test_key_profile.py` fails if re-downloaded data contradicts documented grain/keys — docs cannot silently rot |
+| ADR-011 | Structural nulls kept + flagged, never imputed | Null delivery dates are explained by order_status (observed §1 of quality report); imputation would fabricate events |
