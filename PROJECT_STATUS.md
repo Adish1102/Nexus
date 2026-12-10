@@ -1,18 +1,18 @@
 # NEXUS — Project Status
 
 > Rule 5: This document is updated after every completed milestone.
-> Last updated: Phase 0, Task 0.2 completed
+> Last updated: Phase 0, Task 0.3 completed — Phase 0 COMPLETE
 
 ## Current Phase
 
-**Phase 0: Project planning and environment setup**
-Current task: Task 0.2 — Dependency installation (completed)
+**Phase 0: Project planning and environment setup — COMPLETE**
+Next: Phase 1, Task 1.1 (dataset understanding: data dictionary & grain analysis)
 
 ## Completed Phases
 
 | Phase | Status | Completed On |
 |---|---|---|
-| Phase 0: Planning & environment setup | In progress | — |
+| Phase 0: Planning & environment setup | **Complete** | 2026-12-10 |
 | Phase 1: Dataset understanding and EDA | Not started | — |
 | Phase 2: PostgreSQL schema and ETL | Not started | — |
 | Phase 3: SQL analytics and Power BI | Not started | — |
@@ -31,7 +31,7 @@ Current task: Task 0.2 — Dependency installation (completed)
 |---|---|---|
 | 0.1 Workspace scaffolding | Completed | Commit 20ce346; uv + Python 3.11.16 verified |
 | 0.2 Dependency installation | Completed | Data/ML/backend/notebook stack installed; all imports verified |
-| 0.3 Dataset download & verification | Not started | Olist CSVs into data/raw |
+| 0.3 Dataset download & verification | Completed | 9/9 CSVs parsed; observed facts recorded below; 11 tests pass |
 
 ## Files Created
 
@@ -69,11 +69,45 @@ Python pinned to **3.11** via `pyproject.toml` (managed by uv).
 
 Not yet created (Phase 2).
 
+## Raw Dataset Inventory (observed 2026-12-10, `data/raw/`)
+
+All 9 CSVs parse. Facts below are **observed**, not assumed (verified by `uv run python -m nexus.ingestion.dataset_check`):
+
+| File | Rows | Cols | Dup rows | Missing cells |
+|---|---|---|---|---|
+| olist_customers_dataset.csv | 99,441 | 5 | 0 | 0 |
+| olist_orders_dataset.csv | 99,441 | 8 | 0 | 4,908 |
+| olist_order_items_dataset.csv | 112,650 | 7 | 0 | 0 |
+| olist_order_payments_dataset.csv | 103,886 | 5 | 0 | 0 |
+| olist_order_reviews_dataset.csv | 99,224 | 7 | 0 | 145,903 |
+| olist_products_dataset.csv | 32,951 | 9 | 0 | 2,448 |
+| olist_sellers_dataset.csv | 3,095 | 4 | 0 | 0 |
+| olist_geolocation_dataset.csv | 1,000,163 | 5 | **261,831** | 0 |
+| product_category_name_translation.csv | 71 | 2 | 0 | 0 |
+
+Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
+- Geolocation: 261,831 duplicate rows
+- Reviews: 145,903 missing cells (title/message fields expected sparse)
+- Orders: 4,908 missing cells (timestamp fields — likely cancelled/unshipped orders)
+- Products: 2,448 missing cells (category name + dimensions)
+- No `olist_order_category_name_translation.csv` exists — actual file is `product_category_name_translation.csv`
+
+## Files Created (Phase 0)
+
+- `src/nexus/ingestion/dataset_check.py` — reusable raw CSV verification script
+- `tests/unit/test_dataset_check.py` — 6 unit tests (fixtures, no real data)
+- `tests/data_validation/test_raw_dataset.py` — 5 tests encoding observed dataset facts
+
 ## Pending Tasks
 
 - [x] Task 0.1: verify scaffolding (uv sync, git init, commit)
 - [x] Task 0.2: install full dependency stack
-- [ ] Task 0.3: download and verify Olist dataset
+- [x] Task 0.3: download and verify Olist dataset
+
+### Phase 1 next
+- [ ] Task 1.1: data dictionary + grain/PK/FK analysis (`docs/data_dictionary.md`)
+- [ ] Task 1.2: deep data quality profiling (duplicates, missing, inconsistencies)
+- [ ] Task 1.3: EDA notebooks
 
 ## Known Issues
 
@@ -91,3 +125,4 @@ Not yet created (Phase 2).
 | ADR-006 | .gitignore ignores data contents, not directories | Git cannot re-include files under an excluded directory; `.gitkeep` exceptions require `data/raw/*` style rules |
 | ADR-007 | Install deps in phase-sized groups, defer infra tools | Airflow/MLflow/LangGraph each alter the environment; absorbing them early adds risk with no immediate use (Rule 10) |
 | ADR-008 | psycopg v3 instead of psycopg2 | Actively maintained, first-class SQLAlchemy 2.0 support; psycopg2 is in maintenance mode |
+| ADR-009 | Raw layer = `data/raw/*.csv`, gitignored, immutable | Raw data is evidence; cleaning happens in staging (Phase 2). Git tracks code + tests, not 130MB of CSVs |
