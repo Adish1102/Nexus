@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "card_rev_to_date",
+  "position": {
+    "x": 960,
+    "y": 24,
+    "z": 4000,
+    "height": 96,
+    "width": 296,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "revenue_trends"
+                    }
+                  },
+                  "Property": "Revenue to Date"
+                }
+              },
+              "queryRef": "revenue_trends.Revenue to Date",
+              "nativeQueryRef": "Revenue to Date (BRL)",
+              "displayName": "Revenue to Date (BRL)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

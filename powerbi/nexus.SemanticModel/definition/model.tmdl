@@ -1,0 +1,11 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+
+ref table category_performance
+ref table customer_retention_cohorts
+ref table delivery_kpis_by_state
+ref table monthly_csat
+ref table revenue_trends
+ref table seller_scorecard

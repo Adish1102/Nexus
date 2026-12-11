@@ -1,0 +1,69 @@
+/// Monthly CSAT from reviews (reporting.v_monthly_csat)
+table monthly_csat
+	lineageTag: 556ddca6-4352-5027-b9c5-8895e36ff89a
+
+	measure 'Average CSAT' = AVERAGE('monthly_csat'[avg_score])
+		formatString: 0.00
+		lineageTag: c9178962-9837-5b72-95ab-975eaccce71f
+
+	measure 'Scored Orders' = SUM('monthly_csat'[n_scored_orders])
+		formatString: #,##0
+		lineageTag: d1e90e75-2185-519e-9774-babefebe37a6
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 57c28823-aa24-55c1-9bb3-f42302f73677
+		summarizeBy: none
+		sourceColumn: year
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: fe881ebd-a6d0-5752-b2eb-0a92a4a331c8
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_start
+		dataType: dateTime
+		formatString: yyyy-mm
+		lineageTag: 33d22c91-9c3e-52db-b406-5653526c245e
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column n_scored_orders
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 8ee8b0ad-3158-5281-85d1-f32d83500b56
+		summarizeBy: none
+		sourceColumn: n_scored_orders
+
+	column avg_score
+		dataType: decimal
+		formatString: 0.000
+		lineageTag: c2463a6a-144d-5a83-a683-5c8a85cf70b0
+		summarizeBy: none
+		sourceColumn: avg_score
+
+	column detractor_pct
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: 980fe5d5-a215-5579-97a8-3f55c56450dc
+		summarizeBy: none
+		sourceColumn: detractor_pct
+
+	column promoter_pct
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: 8fcc777a-4779-5e88-b671-2137ba7cf34f
+		summarizeBy: none
+		sourceColumn: promoter_pct
+
+	partition monthly_csat = m
+		mode: import
+		source =
+				let
+						Source = PostgreSQL.Database("localhost", "nexus"),
+						v = Source{[Schema="reporting",Item="v_monthly_csat"]}[Data]
+				in
+						v

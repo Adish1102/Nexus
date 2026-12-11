@@ -1,0 +1,51 @@
+/// Monthly cohort retention (reporting.v_customer_retention_cohorts)
+table customer_retention_cohorts
+	lineageTag: 97537ae0-d70c-5284-be38-065d9cd31d2f
+
+	measure 'Cohort Customers' = CALCULATE(SUM('customer_retention_cohorts'[cohort_size]), 'customer_retention_cohorts'[months_since] = 0)
+		formatString: #,##0
+		lineageTag: ed06b0db-aef1-5b69-bd60-05b56b3aa32d
+
+	column cohort_month
+		dataType: dateTime
+		formatString: yyyy-mm
+		lineageTag: e66be324-bb8b-5879-9c3d-7deccfd40429
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+	column cohort_size
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 8cf647da-c95a-5da4-a3ae-53a8fe5622c2
+		summarizeBy: none
+		sourceColumn: cohort_size
+
+	column months_since
+		dataType: int64
+		formatString: 0
+		lineageTag: 8cab6273-de9e-50a2-af05-d65b6fc9d794
+		summarizeBy: none
+		sourceColumn: months_since
+
+	column active_customers
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 665a273d-d1d2-578a-84f4-bbc263c7c327
+		summarizeBy: none
+		sourceColumn: active_customers
+
+	column retention_pct
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 8b93a28e-4972-5c21-9839-5900b939352b
+		summarizeBy: none
+		sourceColumn: retention_pct
+
+	partition customer_retention_cohorts = m
+		mode: import
+		source =
+				let
+						Source = PostgreSQL.Database("localhost", "nexus"),
+						v = Source{[Schema="reporting",Item="v_customer_retention_cohorts"]}[Data]
+				in
+						v

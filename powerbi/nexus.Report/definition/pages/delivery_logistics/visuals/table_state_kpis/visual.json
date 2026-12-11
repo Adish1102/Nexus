@@ -1,0 +1,169 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "table_state_kpis",
+  "position": {
+    "x": 664,
+    "y": 144,
+    "z": 6000,
+    "height": 552,
+    "width": 592,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "delivery_kpis_by_state"
+                    }
+                  },
+                  "Property": "customer_state"
+                }
+              },
+              "queryRef": "delivery_kpis_by_state.customer_state",
+              "nativeQueryRef": "State",
+              "displayName": "State"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "delivery_kpis_by_state"
+                    }
+                  },
+                  "Property": "delivered_orders"
+                }
+              },
+              "queryRef": "delivery_kpis_by_state.delivered_orders",
+              "nativeQueryRef": "Delivered",
+              "displayName": "Delivered"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "delivery_kpis_by_state"
+                    }
+                  },
+                  "Property": "late_orders"
+                }
+              },
+              "queryRef": "delivery_kpis_by_state.late_orders",
+              "nativeQueryRef": "Late",
+              "displayName": "Late"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "delivery_kpis_by_state"
+                    }
+                  },
+                  "Property": "late_pct"
+                }
+              },
+              "queryRef": "delivery_kpis_by_state.late_pct",
+              "nativeQueryRef": "Late %",
+              "displayName": "Late %"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "delivery_kpis_by_state"
+                    }
+                  },
+                  "Property": "avg_days"
+                }
+              },
+              "queryRef": "delivery_kpis_by_state.avg_days",
+              "nativeQueryRef": "Avg Days",
+              "displayName": "Avg Days"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "delivery_kpis_by_state"
+                    }
+                  },
+                  "Property": "median_days"
+                }
+              },
+              "queryRef": "delivery_kpis_by_state.median_days",
+              "nativeQueryRef": "Median",
+              "displayName": "Median"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "delivery_kpis_by_state"
+                    }
+                  },
+                  "Property": "p90_days"
+                }
+              },
+              "queryRef": "delivery_kpis_by_state.p90_days",
+              "nativeQueryRef": "P90",
+              "displayName": "P90"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "delivery_kpis_by_state"
+                  }
+                },
+                "Property": "late_pct"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Delivery KPIs by State'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

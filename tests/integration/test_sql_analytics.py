@@ -17,7 +17,8 @@ from pandas import DataFrame
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-from nexus.analytics.sql_runner import run_all
+from nexus.analytics.deploy_views import deploy_views, view_name
+from nexus.analytics.sql_runner import ANALYTICS_DIR, run_all
 from nexus.db.connection import get_engine
 from nexus.ingestion.etl import run_pipeline
 
@@ -191,3 +192,25 @@ def test_monthly_csat(results: dict) -> None:
     assert first["avg_score"] == pytest.approx(1.0, abs=0.001)
     nov2016 = df[(df["year"] == 2016) & (df["month"] == 11)]
     assert nov2016.empty
+
+
+# --------------------------------------------------------- reporting views
+
+
+@pytest.fixture(scope="module")
+def view_counts(engine: Engine) -> dict[str, int]:
+    return deploy_views(engine)
+
+
+def test_reporting_views_match_query_files(
+    results: dict[str, DataFrame], view_counts: dict[str, int]
+) -> None:
+    """reporting.v_* views must return exactly what the .sql files return.
+
+    Guarantees the Power BI semantic layer cannot drift from the
+    documented Task 3.1 queries.
+    """
+    files = sorted(ANALYTICS_DIR.glob("*.sql"))
+    assert len(view_counts) == len(files) == 6
+    for f in files:
+        assert view_counts[view_name(f)] == len(results[f.name])

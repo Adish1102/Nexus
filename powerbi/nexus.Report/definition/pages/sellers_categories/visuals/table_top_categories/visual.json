@@ -1,0 +1,139 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "table_top_categories",
+  "position": {
+    "x": 448,
+    "y": 144,
+    "z": 6000,
+    "height": 552,
+    "width": 392,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "category_performance"
+                    }
+                  },
+                  "Property": "revenue_rank"
+                }
+              },
+              "queryRef": "category_performance.revenue_rank",
+              "nativeQueryRef": "Rank",
+              "displayName": "Rank"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "category_performance"
+                    }
+                  },
+                  "Property": "category"
+                }
+              },
+              "queryRef": "category_performance.category",
+              "nativeQueryRef": "Category",
+              "displayName": "Category"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "category_performance"
+                    }
+                  },
+                  "Property": "revenue"
+                }
+              },
+              "queryRef": "category_performance.revenue",
+              "nativeQueryRef": "Revenue",
+              "displayName": "Revenue"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "category_performance"
+                    }
+                  },
+                  "Property": "pct_of_total"
+                }
+              },
+              "queryRef": "category_performance.pct_of_total",
+              "nativeQueryRef": "Share %",
+              "displayName": "Share %"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "category_performance"
+                    }
+                  },
+                  "Property": "cumulative_pct"
+                }
+              },
+              "queryRef": "category_performance.cumulative_pct",
+              "nativeQueryRef": "Cum %",
+              "displayName": "Cum %"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "category_performance"
+                  }
+                },
+                "Property": "revenue_rank"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top Categories by Revenue'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

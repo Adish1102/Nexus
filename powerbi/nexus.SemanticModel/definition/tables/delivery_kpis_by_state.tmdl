@@ -1,0 +1,80 @@
+/// Delivery KPIs by state incl. ALL row (reporting.v_delivery_kpis_by_state)
+table delivery_kpis_by_state
+	lineageTag: 3f171f0a-904a-5c63-b575-31f0cfd3a6c1
+
+	measure 'Delivered Orders' = CALCULATE(SUM('delivery_kpis_by_state'[delivered_orders]), 'delivery_kpis_by_state'[customer_state] <> "ALL")
+		formatString: #,##0
+		lineageTag: 698aeae7-e9e6-55f6-88cd-124534cc3236
+
+	measure 'Late Orders' = CALCULATE(SUM('delivery_kpis_by_state'[late_orders]), 'delivery_kpis_by_state'[customer_state] <> "ALL")
+		formatString: #,##0
+		lineageTag: a2d75e54-a3a7-52da-b79f-bc7b7d11005f
+
+	measure 'Late Rate %' = DIVIDE([Late Orders], [Delivered Orders]) * 100
+		formatString: 0.00
+		lineageTag: c5a07ec3-436a-5976-a83b-b9810f9688d1
+
+	measure 'Avg Delivery Days' = CALCULATE(AVERAGE('delivery_kpis_by_state'[avg_days]), 'delivery_kpis_by_state'[customer_state] = "ALL")
+		formatString: 0.00
+		lineageTag: 34ba2752-3330-561a-a6fe-4b8829f59967
+
+	measure 'Median Delivery Days' = CALCULATE(AVERAGE('delivery_kpis_by_state'[median_days]), 'delivery_kpis_by_state'[customer_state] = "ALL")
+		formatString: 0.00
+		lineageTag: 8572fb53-0d60-5dbc-908e-c30e33f11d46
+
+	column customer_state
+		dataType: string
+		lineageTag: 40ba9888-fd57-5e98-baaf-89000e8d0918
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column delivered_orders
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 93a77e5b-8249-5307-8b8f-c84cfde0113b
+		summarizeBy: none
+		sourceColumn: delivered_orders
+
+	column late_orders
+		dataType: int64
+		formatString: #,##0
+		lineageTag: a0d08560-ad9a-5171-bac7-87b0cd811a81
+		summarizeBy: none
+		sourceColumn: late_orders
+
+	column late_pct
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: e4fba97f-c168-515d-834a-bc545a152b41
+		summarizeBy: none
+		sourceColumn: late_pct
+
+	column avg_days
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: 9b0bcc4f-3329-5486-8fd1-763e3cb87519
+		summarizeBy: none
+		sourceColumn: avg_days
+
+	column median_days
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: 9611171d-7170-5f59-8ab5-418d1395f147
+		summarizeBy: none
+		sourceColumn: median_days
+
+	column p90_days
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: 1d86343b-d787-5f39-9ee5-26d015c4ca2b
+		summarizeBy: none
+		sourceColumn: p90_days
+
+	partition delivery_kpis_by_state = m
+		mode: import
+		source =
+				let
+						Source = PostgreSQL.Database("localhost", "nexus"),
+						v = Source{[Schema="reporting",Item="v_delivery_kpis_by_state"]}[Data]
+				in
+						v

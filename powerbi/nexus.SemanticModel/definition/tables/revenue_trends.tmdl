@@ -1,0 +1,70 @@
+/// Monthly revenue trends (reporting.v_revenue_trends)
+table revenue_trends
+	lineageTag: 3b76fbea-bdeb-5389-9f51-b487950088f8
+
+	measure 'Total Revenue' = SUM('revenue_trends'[revenue])
+		formatString: #,##0.00
+		lineageTag: c0d61a1f-1d88-5c4e-9386-8f81c3d7e2f3
+
+	measure 'Total Orders' = SUM('revenue_trends'[n_orders])
+		formatString: #,##0
+		lineageTag: c80789f4-d735-5e6e-acef-8412e4a99693
+
+	measure 'Average Order Value' = DIVIDE([Total Revenue], [Total Orders])
+		formatString: #,##0.00
+		lineageTag: d3aa8342-9810-528e-9245-378b8a5bab75
+
+	measure 'Revenue to Date' = MAX('revenue_trends'[cumulative_revenue])
+		formatString: #,##0.00
+		lineageTag: 2dddaaa5-7b26-5bd7-9f0e-1cdd1f0db4ab
+
+	column month
+		dataType: dateTime
+		formatString: yyyy-mm
+		lineageTag: 7e6b05d7-27f5-555e-8873-3ea2d8dbbc74
+		summarizeBy: none
+		sourceColumn: month
+
+	column n_orders
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 2780d100-259c-5978-befc-babb70ba6302
+		summarizeBy: none
+		sourceColumn: n_orders
+
+	column revenue
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 8986116d-dfd6-50fc-8669-47ca90579fcb
+		summarizeBy: none
+		sourceColumn: revenue
+
+	column aov
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: abca5ea7-7114-5784-8218-2bd9bd3d1a6e
+		summarizeBy: none
+		sourceColumn: aov
+
+	column mom_growth_pct
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 5f4cbdfa-4288-5b68-9ae4-c9ff78024e6b
+		summarizeBy: none
+		sourceColumn: mom_growth_pct
+
+	column cumulative_revenue
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: c089ff32-0ed2-57b5-922e-3caff14346f6
+		summarizeBy: none
+		sourceColumn: cumulative_revenue
+
+	partition revenue_trends = m
+		mode: import
+		source =
+				let
+						Source = PostgreSQL.Database("localhost", "nexus"),
+						v = Source{[Schema="reporting",Item="v_revenue_trends"]}[Data]
+				in
+						v

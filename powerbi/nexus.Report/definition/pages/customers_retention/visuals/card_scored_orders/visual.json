@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "card_scored_orders",
+  "position": {
+    "x": 904,
+    "y": 136,
+    "z": 3000,
+    "height": 96,
+    "width": 352,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "monthly_csat"
+                    }
+                  },
+                  "Property": "Scored Orders"
+                }
+              },
+              "queryRef": "monthly_csat.Scored Orders",
+              "nativeQueryRef": "Scored Orders",
+              "displayName": "Scored Orders"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

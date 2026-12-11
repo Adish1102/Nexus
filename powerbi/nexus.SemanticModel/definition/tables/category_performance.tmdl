@@ -1,0 +1,68 @@
+/// Category performance + Pareto (reporting.v_category_performance)
+table category_performance
+	lineageTag: eaecb0ff-1c52-5ad0-9210-e827cee03b79
+
+	measure 'Category Count' = COUNTROWS('category_performance')
+		formatString: #,##0
+		lineageTag: a5428f3d-35c2-5b5a-a89f-3fb59e21cc11
+
+	measure 'Top Category Share %' = CALCULATE(MAX('category_performance'[pct_of_total]), 'category_performance'[revenue_rank] = 1)
+		formatString: 0.00
+		lineageTag: 06a0b871-8b92-56f6-8c58-063917a8e2c5
+
+	column category
+		dataType: string
+		lineageTag: c6d2a496-a332-5ba8-9219-51e053ff45da
+		summarizeBy: none
+		sourceColumn: category
+
+	column revenue
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 48c40cf6-ff08-5d8c-9d53-8427ded8a70b
+		summarizeBy: none
+		sourceColumn: revenue
+
+	column n_items
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 4e842006-a567-53ec-9035-4a0b2fb66273
+		summarizeBy: none
+		sourceColumn: n_items
+
+	column n_orders
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 3f3e5097-7f7d-5291-b135-de3e8b1b8540
+		summarizeBy: none
+		sourceColumn: n_orders
+
+	column pct_of_total
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: d894f9d9-cbba-5cf3-b9e5-2b24971deb33
+		summarizeBy: none
+		sourceColumn: pct_of_total
+
+	column cumulative_pct
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: c0325bb5-66d1-5cb2-abbe-ec459f6fe8a1
+		summarizeBy: none
+		sourceColumn: cumulative_pct
+
+	column revenue_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 44ca0961-88e2-5f5a-8ca1-43d4dc4446bf
+		summarizeBy: none
+		sourceColumn: revenue_rank
+
+	partition category_performance = m
+		mode: import
+		source =
+				let
+						Source = PostgreSQL.Database("localhost", "nexus"),
+						v = Source{[Schema="reporting",Item="v_category_performance"]}[Data]
+				in
+						v

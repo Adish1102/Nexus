@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "NEXUS Semantic Model"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0d08f5df-bd6f-54c8-bc3a-fbc794463f4b"
+  }
+}

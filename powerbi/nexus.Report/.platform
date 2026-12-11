@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "NEXUS"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e4db6748-10a3-5685-b9ce-f05de7b43e87"
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "table_monthly",
+  "position": {
+    "x": 904,
+    "y": 144,
+    "z": 6000,
+    "height": 552,
+    "width": 352,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "revenue_trends"
+                    }
+                  },
+                  "Property": "month"
+                }
+              },
+              "queryRef": "revenue_trends.month",
+              "nativeQueryRef": "Month",
+              "displayName": "Month"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "revenue_trends"
+                    }
+                  },
+                  "Property": "n_orders"
+                }
+              },
+              "queryRef": "revenue_trends.n_orders",
+              "nativeQueryRef": "Orders",
+              "displayName": "Orders"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "revenue_trends"
+                    }
+                  },
+                  "Property": "revenue"
+                }
+              },
+              "queryRef": "revenue_trends.revenue",
+              "nativeQueryRef": "Revenue",
+              "displayName": "Revenue"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "revenue_trends"
+                    }
+                  },
+                  "Property": "mom_growth_pct"
+                }
+              },
+              "queryRef": "revenue_trends.mom_growth_pct",
+              "nativeQueryRef": "MoM %",
+              "displayName": "MoM %"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "revenue_trends"
+                    }
+                  },
+                  "Property": "cumulative_revenue"
+                }
+              },
+              "queryRef": "revenue_trends.cumulative_revenue",
+              "nativeQueryRef": "Cumulative",
+              "displayName": "Cumulative"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "revenue_trends"
+                  }
+                },
+                "Property": "month"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Monthly Detail'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
