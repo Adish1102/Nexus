@@ -13,14 +13,29 @@
 DROP SCHEMA IF EXISTS analytics CASCADE;
 DROP SCHEMA IF EXISTS staging CASCADE;
 DROP SCHEMA IF EXISTS raw CASCADE;
+DROP SCHEMA IF EXISTS ops CASCADE;
 
 CREATE SCHEMA raw;       -- immutable typed landing zone (CSV fidelity)
 CREATE SCHEMA staging;   -- cleaned / standardized relational tables
 CREATE SCHEMA analytics; -- star schema for BI, ML, API, Text-to-SQL
+CREATE SCHEMA ops;       -- operational metadata (ETL logs, monitoring)
 
 COMMENT ON SCHEMA raw IS 'Exact CSV fidelity; loaded from data/raw; never edited by hand';
 COMMENT ON SCHEMA staging IS 'Cleaned data per docs/data_quality_report.md decisions';
 COMMENT ON SCHEMA analytics IS 'Kimball star schema: conformed dims + 3 facts';
+COMMENT ON SCHEMA ops IS 'Operational metadata: ETL run logs and monitoring; never truncated by the ETL';
+
+-- ETL audit log — one row per pipeline run (Task 2.3)
+CREATE TABLE ops.etl_runs (
+    run_id      bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    started_at  timestamptz NOT NULL DEFAULT now(),
+    finished_at timestamptz,
+    status      text NOT NULL CHECK (status IN ('running', 'success', 'failed')),
+    layers      text[] NOT NULL,
+    counts      jsonb,
+    error       text
+);
+CREATE INDEX idx_etl_runs_status ON ops.etl_runs (status, started_at DESC);
 
 -- =====================================================================
 -- RAW LAYER — exact CSV columns (typos preserved), typed, no cleaning
@@ -340,10 +355,11 @@ CREATE INDEX idx_fp_type      ON analytics.fact_payments (payment_type);
 -- =====================================================================
 
 GRANT CONNECT ON DATABASE nexus TO nexus_readonly;
-GRANT USAGE ON SCHEMA raw, staging, analytics TO nexus_readonly;
+GRANT USAGE ON SCHEMA raw, staging, analytics, ops TO nexus_readonly;
 GRANT SELECT ON ALL TABLES IN SCHEMA raw TO nexus_readonly;
 GRANT SELECT ON ALL TABLES IN SCHEMA staging TO nexus_readonly;
 GRANT SELECT ON ALL TABLES IN SCHEMA analytics TO nexus_readonly;
+GRANT SELECT ON ALL TABLES IN SCHEMA ops TO nexus_readonly;
 
 -- =====================================================================
 -- EXPECTED ROW COUNTS (post-ETL; verified by tests/data_validation)

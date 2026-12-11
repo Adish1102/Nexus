@@ -1,12 +1,12 @@
 # NEXUS — Project Status
 
 > Rule 5: This document is updated after every completed milestone.
-> Last updated: Phase 2, Task 2.2 completed
+> Last updated: Phase 2, Task 2.3 completed — Phase 2 COMPLETE
 
 ## Current Phase
 
-**Phase 2: PostgreSQL schema and ETL pipelines**
-Current task: Task 2.2 — ETL pipeline (completed)
+**Phase 2: PostgreSQL schema and ETL pipelines — COMPLETE**
+Next: Phase 3, Task 3.1 (SQL analytics queries)
 
 ## Completed Phases
 
@@ -14,7 +14,7 @@ Current task: Task 2.2 — ETL pipeline (completed)
 |---|---|---|
 | Phase 0: Planning & environment setup | **Complete** | 2026-12-10 |
 | Phase 1: Dataset understanding and EDA | **Complete** | 2026-12-11 |
-| Phase 2: PostgreSQL schema and ETL | In progress | — |
+| Phase 2: PostgreSQL schema and ETL | **Complete** | 2026-12-12 |
 | Phase 3: SQL analytics and Power BI | Not started | — |
 | Phase 4: Machine learning and statistics | Not started | — |
 | Phase 5: Explainability and model tracking | Not started | — |
@@ -37,6 +37,7 @@ Current task: Task 2.2 — ETL pipeline (completed)
 | 1.3 EDA notebooks | Completed | `notebooks/01_eda.ipynb` executed 8/8 cells; eda.py unit-tested; 37 tests pass |
 | 2.1 PostgreSQL star schema DDL | Completed | `sql/ddl.sql` applied: raw 9 / staging 9 / analytics 8 tables, 10 FKs; 41 tests pass |
 | 2.2 ETL pipeline | Completed | `python -m nexus.ingestion.etl`: raw 1,550,922 + staging 569,223 + analytics 467,986 rows; all 26 count assertions passed; 49 tests pass |
+| 2.3 Pipeline hardening | Completed | `ops.etl_runs` audit log, `--layer` selective rerun, failure-path tests; 57 tests pass |
 
 ## Files Created
 
@@ -79,6 +80,7 @@ Python pinned to **3.11** via `pyproject.toml` (managed by uv).
 | `raw` | 9 | Typed CSV landing (typos preserved, no PK on reviews/geolocation — observed) |
 | `staging` | 9 | Cleaned: order flags, review dedup (latest/order), ZIP centroids, DQ flags |
 | `analytics` | 8 | `dim_date`, `dim_customer`, `dim_product`, `dim_seller`, `dim_zip` + `fact_order_items` (line), `fact_orders` (order), `fact_payments` (transaction) — 10 FKs |
+| `ops` | 1 | `etl_runs` audit log (running/success/failed + counts jsonb + error); never truncated by ETL |
 
 **Loaded 2026-12-11 via `python -m nexus.ingestion.etl`** (all count assertions passed):
 raw 1,550,922 rows · staging 569,223 rows · analytics 467,986 rows.
@@ -124,6 +126,7 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 - `tests/unit/test_profile_dataset.py` — 7 unit tests for key/FK checks
 - `tests/unit/test_quality_profile.py` — 6 unit tests for quality checks
 - `tests/unit/test_eda.py` — 6 unit tests for EDA functions
+- `tests/unit/test_etl_cli.py` — 4 unit tests for ETL CLI parsing
 - `src/nexus/ingestion/etl_raw.py` — CSV → raw via psycopg COPY + count assertions
 - `src/nexus/ingestion/etl_staging.py` — cleaning SQL (flags, review dedup, ZIP centroids)
 - `src/nexus/ingestion/etl_analytics.py` — star-schema load (dims → facts)
@@ -147,7 +150,11 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 ### Phase 2
 - [x] Task 2.1: PostgreSQL star schema design (DDL)
 - [x] Task 2.2: ETL pipeline (raw → staging → analytics layers)
-- [ ] Task 2.3: ETL tests + pipeline logging + safe reruns
+- [x] Task 2.3: ETL tests + pipeline logging + safe reruns
+
+### Phase 3 next
+- [ ] Task 3.1: SQL analytics queries (`sql/analytics/` — revenue, customers, delivery, sellers with business meanings)
+- [ ] Task 3.2: Power BI dashboards (4 reports)
 
 ## Known Issues
 
@@ -175,3 +182,4 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 | ADR-016 | Surrogate keys (identity) on dims, natural keys UNIQUE | BI reports survive upstream re-keying; natural keys still enforce business identity |
 | ADR-017 | Cleaning rules as SQL `INSERT…SELECT`, not Python transforms | Set-based, auditable, rerunnable; Python only for bulk COPY of raw CSVs |
 | ADR-018 | Row-count assertions against observed Phase 1 facts on every load | Silent partial loads are the #1 warehouse failure mode; fail fast with expected-vs-actual |
+| ADR-019 | Operational logs in dedicated `ops` schema | Layer TRUNCATEs target only raw/staging/analytics — audit history survives reruns |

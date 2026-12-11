@@ -109,3 +109,85 @@ def test_readonly_cannot_write_after_etl(engine: Engine) -> None:
         with pytest.raises(Exception) as exc:  # noqa: B017, PT011
             conn.execute(text("DELETE FROM analytics.fact_orders"))
         assert "permission" in str(exc.value).lower()
+
+
+def test_successful_run_is_logged(engine: Engine) -> None:
+    """The module-scoped pipeline run must appear as success with counts."""
+    with engine.connect() as conn:
+        row = conn.execute(
+            text(
+                "SELECT status, layers, counts FROM ops.etl_runs "
+                "WHERE status = 'success' ORDER BY run_id DESC LIMIT 1"
+            )
+        ).fetchone()
+    assert row is not None, "no successful run logged"
+    assert row[0] == "success"
+    assert set(row[1]) == {"raw", "staging", "analytics"}
+    assert row[2]["analytics"]["fact_orders"] == 99_441
+    assert row[2]["raw"]["olist_geolocation"] == 1_000_163
+
+
+def test_simulated_failure_is_logged_and_reraised(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A layer exception must: (1) re-raise, (2) log status=failed, (3) keep data."""
+    import nexus.ingestion.etl as etl_mod
+
+    def boom(*_args: object, **_kwargs: object) -> dict[str, int]:
+        raise RuntimeError("simulated layer failure")
+
+    monkeypatch.setattr(etl_mod, "load_raw", boom)
+    with pytest.raises(RuntimeError, match="simulated layer failure"):
+        etl_mod.run_pipeline(engine, layers=["raw"])
+
+    with engine.connect() as conn:
+        row = conn.execute(
+            text(
+                "SELECT status, error FROM ops.etl_runs "
+                "ORDER BY run_id DESC LIMIT 1"
+            )
+        ).fetchone()
+        raw_rows = conn.execute(
+            text("SELECT count(*) FROM raw.olist_orders")
+        ).scalar()
+    assert row[0] == "failed"
+    assert "simulated layer failure" in row[1]
+    # loader was replaced BEFORE truncate: warehouse data untouched
+    assert raw_rows == 99_441
+
+
+def test_count_mismatch_aborts_layer(engine: Engine) -> None:
+    """Wrong expected count -> RuntimeError naming the table; state restored."""
+    from nexus.ingestion import etl_staging
+    from nexus.ingestion.etl_staging import load_staging
+
+    original = etl_staging.EXPECTED_STAGING_ROWS["customers"]
+    try:
+        etl_staging.EXPECTED_STAGING_ROWS["customers"] = 1
+        with pytest.raises(RuntimeError, match="staging.customers"):
+            load_staging(engine)
+    finally:
+        etl_staging.EXPECTED_STAGING_ROWS["customers"] = original
+        load_staging(engine)  # restore warehouse for subsequent tests
+
+    with engine.connect() as conn:
+        n = conn.execute(text("SELECT count(*) FROM staging.customers")).scalar()
+    assert n == 99_441
+
+
+def test_selective_layer_rerun(engine: Engine) -> None:
+    """--layer staging: only staging executed; counts returned for it only."""
+    from nexus.ingestion.etl import run_pipeline
+
+    counts = run_pipeline(engine, layers=["staging"])
+    assert set(counts) == {"staging"}
+    assert counts["staging"]["geolocation_zip"] == 19_015
+
+    with engine.connect() as conn:
+        row = conn.execute(
+            text(
+                "SELECT layers FROM ops.etl_runs "
+                "ORDER BY run_id DESC LIMIT 1"
+            )
+        ).fetchone()
+    assert list(row[0]) == ["staging"]
