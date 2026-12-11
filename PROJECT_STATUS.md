@@ -1,12 +1,12 @@
 # NEXUS — Project Status
 
 > Rule 5: This document is updated after every completed milestone.
-> Last updated: Phase 2, Task 2.1 completed
+> Last updated: Phase 2, Task 2.2 completed
 
 ## Current Phase
 
 **Phase 2: PostgreSQL schema and ETL pipelines**
-Current task: Task 2.1 — Star schema DDL (completed)
+Current task: Task 2.2 — ETL pipeline (completed)
 
 ## Completed Phases
 
@@ -36,6 +36,7 @@ Current task: Task 2.1 — Star schema DDL (completed)
 | 1.2 Deep data quality profiling | Completed | `docs/data_quality_report.md`; structural nulls proven; 31 tests pass |
 | 1.3 EDA notebooks | Completed | `notebooks/01_eda.ipynb` executed 8/8 cells; eda.py unit-tested; 37 tests pass |
 | 2.1 PostgreSQL star schema DDL | Completed | `sql/ddl.sql` applied: raw 9 / staging 9 / analytics 8 tables, 10 FKs; 41 tests pass |
+| 2.2 ETL pipeline | Completed | `python -m nexus.ingestion.etl`: raw 1,550,922 + staging 569,223 + analytics 467,986 rows; all 26 count assertions passed; 49 tests pass |
 
 ## Files Created
 
@@ -79,6 +80,10 @@ Python pinned to **3.11** via `pyproject.toml` (managed by uv).
 | `staging` | 9 | Cleaned: order flags, review dedup (latest/order), ZIP centroids, DQ flags |
 | `analytics` | 8 | `dim_date`, `dim_customer`, `dim_product`, `dim_seller`, `dim_zip` + `fact_order_items` (line), `fact_orders` (order), `fact_payments` (transaction) — 10 FKs |
 
+**Loaded 2026-12-11 via `python -m nexus.ingestion.etl`** (all count assertions passed):
+raw 1,550,922 rows · staging 569,223 rows · analytics 467,986 rows.
+Verified: 775 item-less orders present, 7,827 late flags, revenue 15,843,553.24 BRL (matches EDA exactly).
+
 Credentials in `.env` (gitignored, verified via `git check-ignore`).
 
 ## Raw Dataset Inventory (observed 2026-12-10, `data/raw/`)
@@ -119,7 +124,12 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 - `tests/unit/test_profile_dataset.py` — 7 unit tests for key/FK checks
 - `tests/unit/test_quality_profile.py` — 6 unit tests for quality checks
 - `tests/unit/test_eda.py` — 6 unit tests for EDA functions
+- `src/nexus/ingestion/etl_raw.py` — CSV → raw via psycopg COPY + count assertions
+- `src/nexus/ingestion/etl_staging.py` — cleaning SQL (flags, review dedup, ZIP centroids)
+- `src/nexus/ingestion/etl_analytics.py` — star-schema load (dims → facts)
+- `src/nexus/ingestion/etl.py` — orchestrator CLI: `uv run python -m nexus.ingestion.etl`
 - `tests/integration/test_db_schema.py` — 4 live-DB tests (tables, FKs, readonly enforcement)
+- `tests/integration/test_etl_pipeline.py` — 8 tests: counts + 775 itemless + 7,827 late + revenue match
 - `tests/data_validation/test_raw_dataset.py` — 5 tests encoding observed dataset facts
 - `tests/data_validation/test_key_profile.py` — 7 tests proving data-dictionary claims
 
@@ -136,7 +146,7 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 
 ### Phase 2
 - [x] Task 2.1: PostgreSQL star schema design (DDL)
-- [ ] Task 2.2: ETL pipeline (raw → staging → analytics layers)
+- [x] Task 2.2: ETL pipeline (raw → staging → analytics layers)
 - [ ] Task 2.3: ETL tests + pipeline logging + safe reruns
 
 ## Known Issues
@@ -163,3 +173,5 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 | ADR-014 | Three facts, three grains (items/orders/payments), no fact-to-fact joins | Line grain feeds product analytics; order grain feeds KPIs; payment grain feeds finance — conformed dims join them safely |
 | ADR-015 | `sql/ddl.sql` is a destructive reset; ETL is separately rerunnable | Schema changes are rare and deliberate; data loads must rerun without dropping schema |
 | ADR-016 | Surrogate keys (identity) on dims, natural keys UNIQUE | BI reports survive upstream re-keying; natural keys still enforce business identity |
+| ADR-017 | Cleaning rules as SQL `INSERT…SELECT`, not Python transforms | Set-based, auditable, rerunnable; Python only for bulk COPY of raw CSVs |
+| ADR-018 | Row-count assertions against observed Phase 1 facts on every load | Silent partial loads are the #1 warehouse failure mode; fail fast with expected-vs-actual |
