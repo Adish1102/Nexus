@@ -1,12 +1,12 @@
 # NEXUS — Project Status
 
 > Rule 5: This document is updated after every completed milestone.
-> Last updated: Phase 1, Task 1.3 completed — Phase 1 COMPLETE
+> Last updated: Phase 2, Task 2.1 completed
 
 ## Current Phase
 
-**Phase 1: Dataset understanding and EDA — COMPLETE**
-Next: Phase 2, Task 2.1 (PostgreSQL star schema design)
+**Phase 2: PostgreSQL schema and ETL pipelines**
+Current task: Task 2.1 — Star schema DDL (completed)
 
 ## Completed Phases
 
@@ -14,7 +14,7 @@ Next: Phase 2, Task 2.1 (PostgreSQL star schema design)
 |---|---|---|
 | Phase 0: Planning & environment setup | **Complete** | 2026-12-10 |
 | Phase 1: Dataset understanding and EDA | **Complete** | 2026-12-11 |
-| Phase 2: PostgreSQL schema and ETL | Not started | — |
+| Phase 2: PostgreSQL schema and ETL | In progress | — |
 | Phase 3: SQL analytics and Power BI | Not started | — |
 | Phase 4: Machine learning and statistics | Not started | — |
 | Phase 5: Explainability and model tracking | Not started | — |
@@ -35,6 +35,7 @@ Next: Phase 2, Task 2.1 (PostgreSQL star schema design)
 | 1.1 Data dictionary & grain/PK/FK analysis | Completed | `docs/data_dictionary.md` from observed profiler output; 25 tests pass |
 | 1.2 Deep data quality profiling | Completed | `docs/data_quality_report.md`; structural nulls proven; 31 tests pass |
 | 1.3 EDA notebooks | Completed | `notebooks/01_eda.ipynb` executed 8/8 cells; eda.py unit-tested; 37 tests pass |
+| 2.1 PostgreSQL star schema DDL | Completed | `sql/ddl.sql` applied: raw 9 / staging 9 / analytics 8 tables, 10 FKs; 41 tests pass |
 
 ## Files Created
 
@@ -70,7 +71,15 @@ Python pinned to **3.11** via `pyproject.toml` (managed by uv).
 
 ## Database Schema
 
-Not yet created (Phase 2).
+**Live** in PostgreSQL 18, database `nexus` (owner `nexus_admin`; read-only role `nexus_readonly` for Phase 8). Applied via `sql/ddl.sql` (destructive reset script).
+
+| Schema | Tables | Contents |
+|---|---|---|
+| `raw` | 9 | Typed CSV landing (typos preserved, no PK on reviews/geolocation — observed) |
+| `staging` | 9 | Cleaned: order flags, review dedup (latest/order), ZIP centroids, DQ flags |
+| `analytics` | 8 | `dim_date`, `dim_customer`, `dim_product`, `dim_seller`, `dim_zip` + `fact_order_items` (line), `fact_orders` (order), `fact_payments` (transaction) — 10 FKs |
+
+Credentials in `.env` (gitignored, verified via `git check-ignore`).
 
 ## Raw Dataset Inventory (observed 2026-12-10, `data/raw/`)
 
@@ -95,19 +104,22 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 - Products: 2,448 missing cells (category name + dimensions)
 - No `olist_order_category_name_translation.csv` exists — actual file is `product_category_name_translation.csv`
 
-## Files Created (Phase 0)
+## Files Created (Phase 1–2)
 
 - `src/nexus/ingestion/dataset_check.py` — reusable raw CSV verification script
 - `src/nexus/ingestion/profile_dataset.py` — empirical PK/FK/grain profiler
 - `src/nexus/ingestion/quality_profile.py` — structural missingness, date invariants, money reconciliation, IQR scan
 - `src/nexus/analytics/eda.py` — EDA computations (revenue, customers, delivery, correlations)
+- `src/nexus/db/connection.py` — engine factory (read-write + read-only) from .env
 - `notebooks/01_eda.ipynb` — executed EDA notebook (8/8 cells, outputs committed as evidence)
+- `sql/ddl.sql` — three-layer DDL (raw/staging/analytics), idempotent reset, grants
 - `docs/data_dictionary.md` — Phase 1.1 deliverable (all observed facts)
 - `docs/data_quality_report.md` — Phase 1.2 deliverable (cleaning decisions table for Phase 2)
 - `tests/unit/test_dataset_check.py` — 6 unit tests (fixtures, no real data)
 - `tests/unit/test_profile_dataset.py` — 7 unit tests for key/FK checks
 - `tests/unit/test_quality_profile.py` — 6 unit tests for quality checks
 - `tests/unit/test_eda.py` — 6 unit tests for EDA functions
+- `tests/integration/test_db_schema.py` — 4 live-DB tests (tables, FKs, readonly enforcement)
 - `tests/data_validation/test_raw_dataset.py` — 5 tests encoding observed dataset facts
 - `tests/data_validation/test_key_profile.py` — 7 tests proving data-dictionary claims
 
@@ -122,8 +134,8 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 - [x] Task 1.2: deep data quality profiling (`docs/data_quality_report.md`)
 - [x] Task 1.3: EDA notebooks (`notebooks/01_eda.ipynb`, executed)
 
-### Phase 2 next
-- [ ] Task 2.1: PostgreSQL star schema design (DDL)
+### Phase 2
+- [x] Task 2.1: PostgreSQL star schema design (DDL)
 - [ ] Task 2.2: ETL pipeline (raw → staging → analytics layers)
 - [ ] Task 2.3: ETL tests + pipeline logging + safe reruns
 
@@ -148,3 +160,6 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 | ADR-011 | Structural nulls kept + flagged, never imputed | Null delivery dates are explained by order_status (observed §1 of quality report); imputation would fabricate events |
 | ADR-012 | EDA logic in `src/analytics/eda.py`, notebook displays only | Notebooks rot silently; tested functions serve notebook AND future API identically (Rule 3/4) |
 | ADR-013 | Review dedup = latest per order by `review_answer_timestamp` | review_id repeats (observed); latest-answer rule is deterministic and documented |
+| ADR-014 | Three facts, three grains (items/orders/payments), no fact-to-fact joins | Line grain feeds product analytics; order grain feeds KPIs; payment grain feeds finance — conformed dims join them safely |
+| ADR-015 | `sql/ddl.sql` is a destructive reset; ETL is separately rerunnable | Schema changes are rare and deliberate; data loads must rerun without dropping schema |
+| ADR-016 | Surrogate keys (identity) on dims, natural keys UNIQUE | BI reports survive upstream re-keying; natural keys still enforce business identity |
