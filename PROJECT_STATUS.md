@@ -1,12 +1,12 @@
 # NEXUS — Project Status
 
 > Rule 5: This document is updated after every completed milestone.
-> Last updated: Phase 2, Task 2.3 completed — Phase 2 COMPLETE
+> Last updated: Phase 3, Task 3.1 completed — 6 analytics queries live
 
 ## Current Phase
 
-**Phase 2: PostgreSQL schema and ETL pipelines — COMPLETE**
-Next: Phase 3, Task 3.1 (SQL analytics queries)
+**Phase 3: SQL analytics and Power BI — in progress**
+Task 3.1 (SQL analytics) complete; next: Task 3.2 (Power BI dashboards)
 
 ## Completed Phases
 
@@ -15,7 +15,7 @@ Next: Phase 3, Task 3.1 (SQL analytics queries)
 | Phase 0: Planning & environment setup | **Complete** | 2026-12-10 |
 | Phase 1: Dataset understanding and EDA | **Complete** | 2026-12-11 |
 | Phase 2: PostgreSQL schema and ETL | **Complete** | 2026-12-12 |
-| Phase 3: SQL analytics and Power BI | Not started | — |
+| Phase 3: SQL analytics and Power BI | **In progress** (3.1 done) | — |
 | Phase 4: Machine learning and statistics | Not started | — |
 | Phase 5: Explainability and model tracking | Not started | — |
 | Phase 6: Prescriptive analytics | Not started | — |
@@ -38,6 +38,7 @@ Next: Phase 3, Task 3.1 (SQL analytics queries)
 | 2.1 PostgreSQL star schema DDL | Completed | `sql/ddl.sql` applied: raw 9 / staging 9 / analytics 8 tables, 10 FKs; 41 tests pass |
 | 2.2 ETL pipeline | Completed | `python -m nexus.ingestion.etl`: raw 1,550,922 + staging 569,223 + analytics 467,986 rows; all 26 count assertions passed; 49 tests pass |
 | 2.3 Pipeline hardening | Completed | `ops.etl_runs` audit log, `--layer` selective rerun, failure-path tests; 57 tests pass |
+| 3.1 SQL analytics queries | Completed | 6 queries in `sql/analytics/` + `sql_runner.py`; all executed live (revenue total 15,843,553.24 reconciles); 68 tests pass |
 
 ## Files Created
 
@@ -136,6 +137,17 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 - `tests/data_validation/test_raw_dataset.py` — 5 tests encoding observed dataset facts
 - `tests/data_validation/test_key_profile.py` — 7 tests proving data-dictionary claims
 
+## Files Created (Phase 3, Task 3.1)
+
+- `sql/analytics/01_revenue_trends.sql` — monthly revenue/orders/AOV, MoM growth, cumulative; zero-filled from `dim_date`
+- `sql/analytics/02_customer_retention_cohorts.sql` — cohort × months_since retention matrix (month 0 = 100% invariant)
+- `sql/analytics/03_delivery_kpis_by_state.sql` — late rate, avg/median/p90 days per state + ROLLUP 'ALL' row
+- `sql/analytics/04_seller_scorecard.sql` — per-seller volume/revenue/review avg, `rank()` + `ntile(5)` quintiles
+- `sql/analytics/05_category_performance.sql` — category revenue Pareto (share + cumulative share)
+- `sql/analytics/06_monthly_csat.sql` — monthly avg review score, detractor/promoter %
+- `src/nexus/analytics/sql_runner.py` — `load_query` / `run_query` / `run_all` (files → pandas DataFrames)
+- `tests/integration/test_sql_analytics.py` — 11 live-DB tests asserting observed Phase 1 facts + construction invariants
+
 ## Pending Tasks
 
 - [x] Task 0.1: verify scaffolding (uv sync, git init, commit)
@@ -152,8 +164,8 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 - [x] Task 2.2: ETL pipeline (raw → staging → analytics layers)
 - [x] Task 2.3: ETL tests + pipeline logging + safe reruns
 
-### Phase 3 next
-- [ ] Task 3.1: SQL analytics queries (`sql/analytics/` — revenue, customers, delivery, sellers with business meanings)
+### Phase 3
+- [x] Task 3.1: SQL analytics queries (`sql/analytics/` — revenue, customers, delivery, sellers with business meanings)
 - [ ] Task 3.2: Power BI dashboards (4 reports)
 
 ## Known Issues
@@ -183,3 +195,4 @@ Known quality issues observed (to be analyzed in Phase 1, not fixed yet):
 | ADR-017 | Cleaning rules as SQL `INSERT…SELECT`, not Python transforms | Set-based, auditable, rerunnable; Python only for bulk COPY of raw CSVs |
 | ADR-018 | Row-count assertions against observed Phase 1 facts on every load | Silent partial loads are the #1 warehouse failure mode; fail fast with expected-vs-actual |
 | ADR-019 | Operational logs in dedicated `ops` schema | Layer TRUNCATEs target only raw/staging/analytics — audit history survives reruns |
+| ADR-020 | Month labels in analytics SQL are cast to plain `date` (`date_trunc(...)::date`) | Session timezone is Asia/Calcutta: PostgreSQL resolves `date_trunc('month', date)` to the **timestamptz** overload, returning labels shifted 5h30 (e.g. `2016-08-31 18:30 UTC` for the 2016-09 bucket). `::date` makes labels timezone-free; also `round(percentile_cont(...))` needs a `::numeric` cast (`round(double precision, int)` does not exist) |
