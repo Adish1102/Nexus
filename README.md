@@ -56,7 +56,7 @@ Detailed setup instructions will be expanded in later phases.
 
 ## Project Status
 
-See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the live development tracker.
+See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the live development tracker, and [docs/ARCHITECTURE_DECISIONS.md](docs/ARCHITECTURE_DECISIONS.md) for ADRs.
 
 ## Important Limitations
 
