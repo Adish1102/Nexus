@@ -49,3 +49,4 @@ table customer_retention_cohorts
 						v = Source{[Schema="reporting",Item="v_customer_retention_cohorts"]}[Data]
 				in
 						v
+

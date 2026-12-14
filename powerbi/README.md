@@ -44,6 +44,17 @@ Expected spot checks: Total Revenue ≈ 15,843,553.24 BRL · Total Orders
 96,476 · Late Rate % ≈ 8.11 · Seller Count 3,095 · Category Count 73 ·
 peak month 2017-11.
 
+## Troubleshooting
+
+- **Blank visuals / banner "Some of the tables have incomplete or no data"**
+  — no cache yet: run *First refresh* above. Credentials are entered once and
+  stored by Power BI Desktop, never by this project.
+- **Bridge error "Host is not ready to accept operations" after an external
+  refresh attempt** (Tabular Editor / XMLA-triggered refresh hangs because no
+  UI is available to prompt for database credentials): close Power BI Desktop
+  and reopen `nexus.pbip`, then refresh from the Desktop UI
+  (Home → Refresh). The bridge recovers on reopen.
+
 ## Regenerate
 
 ```powershell

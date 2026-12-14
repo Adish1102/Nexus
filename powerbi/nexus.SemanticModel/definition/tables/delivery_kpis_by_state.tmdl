@@ -78,3 +78,4 @@ table delivery_kpis_by_state
 						v = Source{[Schema="reporting",Item="v_delivery_kpis_by_state"]}[Data]
 				in
 						v
+

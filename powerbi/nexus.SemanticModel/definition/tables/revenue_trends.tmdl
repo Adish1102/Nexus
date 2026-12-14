@@ -68,3 +68,4 @@ table revenue_trends
 						v = Source{[Schema="reporting",Item="v_revenue_trends"]}[Data]
 				in
 						v
+

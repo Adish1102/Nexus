@@ -67,3 +67,4 @@ table monthly_csat
 						v = Source{[Schema="reporting",Item="v_monthly_csat"]}[Data]
 				in
 						v
+

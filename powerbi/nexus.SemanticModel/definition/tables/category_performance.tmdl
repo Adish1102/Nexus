@@ -66,3 +66,4 @@ table category_performance
 						v = Source{[Schema="reporting",Item="v_category_performance"]}[Data]
 				in
 						v
+
