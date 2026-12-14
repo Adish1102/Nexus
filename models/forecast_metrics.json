@@ -1,0 +1,196 @@
+{
+  "task": "demand_forecasting",
+  "protocol": "walk-forward one-day-ahead: every method sees observed actuals through t-1, including earlier days inside val/test (same information set for all candidates)",
+  "window_evidence": {
+    "rule": "start = first calendar month with mean >= 100 orders/day; end = last day with >= 100 orders",
+    "prior_month": "2017-04",
+    "prior_month_mean": 80.13333333333334,
+    "start_month": "2017-05",
+    "start_month_mean": 119.35483870967742,
+    "end_day": "2018-08-23",
+    "day_after_end": "2018-08-24",
+    "day_after_end_orders": 99,
+    "end_day_orders": 144
+  },
+  "series": {
+    "start": "2017-05-01",
+    "end": "2018-08-23",
+    "days": 480,
+    "total_orders": 91055,
+    "mean_daily": 189.69791666666666,
+    "min_daily": 35,
+    "max_daily": 1176,
+    "zero_days": 0
+  },
+  "splits": {
+    "train": {
+      "start": "2017-05-01",
+      "end": "2018-04-25",
+      "days": 360
+    },
+    "val": {
+      "start": "2018-04-26",
+      "end": "2018-06-24",
+      "days": 60
+    },
+    "test": {
+      "start": "2018-06-25",
+      "end": "2018-08-23",
+      "days": 60
+    }
+  },
+  "features": {
+    "names": [
+      "lag_1",
+      "lag_2",
+      "lag_3",
+      "lag_7",
+      "lag_14",
+      "lag_21",
+      "lag_28",
+      "roll_mean_7",
+      "roll_mean_28",
+      "roll_std_7",
+      "dow_0",
+      "dow_1",
+      "dow_2",
+      "dow_3",
+      "dow_4",
+      "dow_5",
+      "dow_6",
+      "day_of_month"
+    ],
+    "contract": "lags and rolling windows end at t-1; calendar features are known in advance; warm-up days feed features only"
+  },
+  "mase_scale": {
+    "value": 36.54957507082153,
+    "seasonal_period": 7,
+    "computed_on": "train split only (seasonal-naive in-sample MAE)"
+  },
+  "candidates": {
+    "validation": {
+      "naive_last": {
+        "mae": 36.95,
+        "rmse": 51.22710870883371,
+        "smape": 17.133145086606337,
+        "mase": 1.01095566578825,
+        "mean_error": 1.4166666666666667
+      },
+      "seasonal_naive": {
+        "mae": 47.95,
+        "rmse": 64.6313907220529,
+        "smape": 23.564275122643245,
+        "mase": 1.3119167570919237,
+        "mean_error": 3.816666666666667
+      },
+      "trailing_mean_7": {
+        "mae": 46.51666666666667,
+        "rmse": 55.33650613803356,
+        "smape": 22.022044573834478,
+        "mase": 1.2727006148917481,
+        "mean_error": 3.583333333333333
+      },
+      "holt_winters": {
+        "mae": 31.139609567237223,
+        "rmse": 39.39498827339664,
+        "smape": 14.640263845904677,
+        "mase": 0.851982807102367,
+        "mean_error": 2.8617207674117933
+      },
+      "ridge": {
+        "mae": 26.68261712782108,
+        "rmse": 35.73125065792929,
+        "smape": 12.660528394539893,
+        "mase": 0.7300390517842846,
+        "mean_error": -1.3204094703857798
+      },
+      "lightgbm": {
+        "mae": 40.835753651068174,
+        "rmse": 56.919916993859694,
+        "smape": 18.767419823925504,
+        "mase": 1.11727027118486,
+        "mean_error": -5.78270979316695
+      }
+    },
+    "test": {
+      "naive_last": {
+        "mae": 37.95,
+        "rmse": 46.605614826256,
+        "smape": 17.444792185440466,
+        "mase": 1.0383157649976749,
+        "mean_error": 0.9166666666666666
+      },
+      "seasonal_naive": {
+        "mae": 52.86666666666667,
+        "rmse": 65.7984295658592,
+        "smape": 24.8825570673939,
+        "mase": 1.446437244871596,
+        "mean_error": -0.5333333333333333
+      },
+      "trailing_mean_7": {
+        "mae": 45.70238095238095,
+        "rmse": 55.26825428736454,
+        "smape": 21.086669639740027,
+        "mase": 1.2504216769640732,
+        "mean_error": -0.3452380952380968
+      },
+      "holt_winters": {
+        "mae": 29.095298605546095,
+        "rmse": 35.908921733140005,
+        "smape": 13.620864330200966,
+        "mase": 0.7960502563755829,
+        "mean_error": 2.053417034369984
+      },
+      "ridge": {
+        "mae": 27.81544382400557,
+        "rmse": 35.07391557873339,
+        "smape": 12.679213913041467,
+        "mase": 0.7610333025789773,
+        "mean_error": -0.6525031594711337
+      },
+      "lightgbm": {
+        "mae": 47.26851514176274,
+        "rmse": 60.55451298239425,
+        "smape": 20.943757625658098,
+        "mase": 1.2932712637608315,
+        "mean_error": 12.346664674531977
+      }
+    }
+  },
+  "best_model": "ridge",
+  "selection_metric": "validation MAE (test never used for selection)",
+  "limitations": [
+    "single series from one marketplace (2017-2018); no cross-series generalisation evidence",
+    "walk-forward protocol assumes daily re-forecasting with observed history \u2014 fixed-origin multi-step forecasts are not evaluated",
+    "series window excludes the launch ramp and the post-2018-08-23 extraction cliff (rules re-verified on every run)",
+    "hyper-parameters are pre-registered constants \u2014 the 360-day train split leaves no data for tuning without leaking validation",
+    "classical decomposition models beyond Holt-Winters (ARIMA/SARIMA) not attempted; baselines cover their naive anchors",
+    "demand shocks (Black Friday, promotions) are visible in history but not forecastable from calendar features alone"
+  ],
+  "artifacts": {
+    "model_path": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\forecast_model.joblib",
+    "metrics_path": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\forecast_metrics.json",
+    "report_path": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\demand_forecasting.md",
+    "n_features": 18,
+    "feature_names": [
+      "lag_1",
+      "lag_2",
+      "lag_3",
+      "lag_7",
+      "lag_14",
+      "lag_21",
+      "lag_28",
+      "roll_mean_7",
+      "roll_mean_28",
+      "roll_std_7",
+      "dow_0",
+      "dow_1",
+      "dow_2",
+      "dow_3",
+      "dow_4",
+      "dow_5",
+      "dow_6",
+      "day_of_month"
+    ]
+  }
+}

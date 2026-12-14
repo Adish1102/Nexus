@@ -1,0 +1,200 @@
+{
+  "task": "rfm_segmentation",
+  "snapshot": "2018-06-01",
+  "population": {
+    "customers": 77808,
+    "orders_used": 80450,
+    "note": "orders purchased at or before the snapshot (midnight instant)"
+  },
+  "config": {
+    "k_min": 2,
+    "k_max": 10,
+    "silhouette_sample": 5000,
+    "random_state": 42,
+    "n_init": 10
+  },
+  "temporal_config": {
+    "snapshot": "2018-06-01",
+    "horizon_days": "60",
+    "train_cutoff": "2017-09-30",
+    "val_cutoff": "2017-12-31",
+    "k_frac": "0.05",
+    "random_state": "42",
+    "top_states": "6"
+  },
+  "frequency_degeneracy": {
+    "share_single_order": 0.9695018507094386,
+    "customers_with_orders_ge_2": 2373,
+    "f_score_distribution": [
+      {
+        "score": 3,
+        "n": 75435
+      },
+      {
+        "score": 5,
+        "n": 2373
+      }
+    ]
+  },
+  "selection_rule": "highest mean silhouette on the seeded subsample; ties -> smaller k",
+  "selection": [
+    {
+      "k": 2,
+      "silhouette": 0.7125903173207218,
+      "calinski_harabasz": 36611.78241502697,
+      "davies_bouldin": 0.46874206775390187,
+      "inertia": 158732.21242937387
+    },
+    {
+      "k": 3,
+      "silhouette": 0.3959742308334739,
+      "calinski_harabasz": 48665.66115351935,
+      "davies_bouldin": 0.8510573197983526,
+      "inertia": 103699.77229409663
+    },
+    {
+      "k": 4,
+      "silhouette": 0.3720446385011803,
+      "calinski_harabasz": 54668.42655798631,
+      "davies_bouldin": 0.7817521732591624,
+      "inertia": 75106.71890536272
+    },
+    {
+      "k": 5,
+      "silhouette": 0.38276993063843207,
+      "calinski_harabasz": 53690.09072665216,
+      "davies_bouldin": 0.6898215739076861,
+      "inertia": 62076.34407480847
+    },
+    {
+      "k": 6,
+      "silhouette": 0.3615837933051167,
+      "calinski_harabasz": 55051.49311296396,
+      "davies_bouldin": 0.7663343279061126,
+      "inertia": 51439.51651192719
+    },
+    {
+      "k": 7,
+      "silhouette": 0.34689034753561687,
+      "calinski_harabasz": 55735.1137157486,
+      "davies_bouldin": 0.8213434682446346,
+      "inertia": 44056.91071931225
+    },
+    {
+      "k": 8,
+      "silhouette": 0.35968423371854785,
+      "calinski_harabasz": 57641.03483962765,
+      "davies_bouldin": 0.7192735397840033,
+      "inertia": 37733.3603986083
+    },
+    {
+      "k": 9,
+      "silhouette": 0.3602604155886699,
+      "calinski_harabasz": 57324.63629231589,
+      "davies_bouldin": 0.7403477778524626,
+      "inertia": 33856.661530374426
+    },
+    {
+      "k": 10,
+      "silhouette": 0.35328022364396766,
+      "calinski_harabasz": 58441.49111945143,
+      "davies_bouldin": 0.7482618377335293,
+      "inertia": 30077.90725057741
+    }
+  ],
+  "chosen_k": 2,
+  "segments": [
+    {
+      "segment": 0,
+      "name": "Recent \u00b7 Low-value",
+      "n": 75435,
+      "share": 0.9695018507094386,
+      "median_recency_days": 178.0,
+      "median_frequency": 1.0,
+      "median_monetary_brl": 104.42,
+      "total_revenue_brl": 12030228.219999999,
+      "revenue_share": 0.9429059009276275,
+      "repeat_share": 0.0
+    },
+    {
+      "segment": 1,
+      "name": "Recent \u00b7 High-value \u00b7 Repeat-heavy",
+      "n": 2373,
+      "share": 0.030498149290561383,
+      "median_recency_days": 161.0,
+      "median_frequency": 2.0,
+      "median_monetary_brl": 221.93,
+      "total_revenue_brl": 728444.95,
+      "revenue_share": 0.05709409907237242,
+      "repeat_share": 1.0
+    }
+  ],
+  "validation": {
+    "per_segment": [
+      {
+        "segment": 0,
+        "n": 75435,
+        "reorder_n": 285,
+        "reorder_rate": 0.003778087094849871,
+        "ci_low": 0.003364838075918987,
+        "ci_high": 0.004241872840153779
+      },
+      {
+        "segment": 1,
+        "n": 2373,
+        "reorder_n": 32,
+        "reorder_rate": 0.0134850400337126,
+        "ci_low": 0.009568269010345923,
+        "ci_high": 0.018974425147452338
+      }
+    ],
+    "overall_rate": 0.00407413119473576,
+    "overall_n": 77808,
+    "overall_reorder_n": 317,
+    "test": {
+      "test": "Chi-square test of independence",
+      "alternative": "two-sided",
+      "statistic": 51.06015041942974,
+      "pvalue": 8.957848070136764e-13,
+      "alpha": 0.05,
+      "effect_size": 0.025617038372723465,
+      "effect_size_name": "cramers_v",
+      "sample_sizes": [
+        77808
+      ],
+      "assumptions": [
+        "independent observations",
+        "both variables categorical",
+        "expected count >= 5 in at least 80% of cells"
+      ],
+      "notes": [
+        "2x2 tables use Yates' continuity correction (scipy default) \u2014 slightly conservative; larger tables are uncorrected",
+        "dof = 1",
+        "cells with expected count < 5: 0/4 \u2014 if more than 20% of cells are below 5, consider collapsing sparse categories",
+        "Cram\u00e9r's V is the effect size: with large n a tiny V can still be significant \u2014 report both",
+        "association only \u2014 no causal claim"
+      ],
+      "verdict": "reject H0",
+      "significant": true
+    }
+  },
+  "limitations": [
+    "descriptive segmentation: associations only, no causal claim",
+    "frequency dimension is degenerate (~97% single-order customers) \u2014 clusters are driven by recency and monetary value",
+    "history truncated at the snapshot; segments describe that population only, not later customers",
+    "scaler fitted on the full population by design (unsupervised, no held-out split); the validation outcome never enters features",
+    "validation window is 60 days (Task 4.3's horizon); long-term segment stability is not assessed",
+    "single marketplace, 2016-2018 \u2014 not current market conditions"
+  ],
+  "artifacts": {
+    "model_path": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\rfm_model.joblib",
+    "metrics_path": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\rfm_segments.json",
+    "report_path": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\rfm_segmentation.md",
+    "n_features": 3,
+    "feature_names": [
+      "recency_days",
+      "log1p_frequency",
+      "log1p_monetary"
+    ]
+  }
+}

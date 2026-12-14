@@ -1,0 +1,294 @@
+{
+  "task": "customer_inactivity_churn",
+  "label": "is_inactive (1 = no order in horizon); metrics use the minority positive class will_reorder = 1 - is_inactive",
+  "positive_class": "will_reorder",
+  "config": {
+    "snapshot": "2018-06-01",
+    "horizon_days": "60",
+    "train_cutoff": "2017-09-30",
+    "val_cutoff": "2017-12-31",
+    "k_frac": "0.05",
+    "random_state": "42",
+    "top_states": "6"
+  },
+  "cohorts": {
+    "train": {
+      "n": 26666,
+      "first_order_min": "2016-09-04",
+      "first_order_max": "2017-09-29",
+      "will_reorder_n": 89,
+      "will_reorder_rate": 0.0033375834395859894
+    },
+    "val": {
+      "n": 17295,
+      "first_order_min": "2017-09-30",
+      "first_order_max": "2017-12-30",
+      "will_reorder_n": 57,
+      "will_reorder_rate": 0.003295750216825672
+    },
+    "test": {
+      "n": 33847,
+      "first_order_min": "2017-12-31",
+      "first_order_max": "2018-05-31",
+      "will_reorder_n": 171,
+      "will_reorder_rate": 0.005052146423612137
+    }
+  },
+  "state_categories_train_only": [
+    "SP",
+    "RJ",
+    "MG",
+    "RS",
+    "PR",
+    "SC"
+  ],
+  "candidates": {
+    "majority_baseline": {
+      "validation": {
+        "n": 17295,
+        "base_rate_reorder": 0.003295750216825672,
+        "roc_auc": 0.5,
+        "avg_precision": 0.003295750216825672,
+        "threshold": 0.001,
+        "f1": 0.00656984785615491,
+        "precision": 0.003295750216825672,
+        "recall": 1.0,
+        "balanced_accuracy": 0.5,
+        "confusion_matrix": [
+          [
+            0,
+            17238
+          ],
+          [
+            0,
+            57
+          ]
+        ],
+        "k": 865,
+        "precision_at_k_reorder": 0.0023121387283236996,
+        "lift_at_k_reorder": 0.7015515667782173,
+        "precision_at_k_inactive": 0.9976878612716763,
+        "lift_at_k_inactive": 1.0009868639455646
+      },
+      "test": {
+        "n": 33847,
+        "base_rate_reorder": 0.005052146423612137,
+        "roc_auc": 0.5,
+        "avg_precision": 0.005052146423612137,
+        "threshold": 0.001,
+        "f1": 0.010053501087659475,
+        "precision": 0.005052146423612137,
+        "recall": 1.0,
+        "balanced_accuracy": 0.5,
+        "confusion_matrix": [
+          [
+            0,
+            33676
+          ],
+          [
+            0,
+            171
+          ]
+        ],
+        "k": 1692,
+        "precision_at_k_reorder": 0.005319148936170213,
+        "lift_at_k_reorder": 1.052849321886276,
+        "precision_at_k_inactive": 0.9946808510638298,
+        "lift_at_k_inactive": 0.9997316417020266
+      }
+    },
+    "logistic_regression": {
+      "validation": {
+        "n": 17295,
+        "base_rate_reorder": 0.003295750216825672,
+        "roc_auc": 0.5558222043099394,
+        "avg_precision": 0.015610829623097483,
+        "threshold": 0.791,
+        "f1": 0.04784688995215311,
+        "precision": 0.03289473684210526,
+        "recall": 0.08771929824561403,
+        "balanced_accuracy": 0.5395958134110075,
+        "confusion_matrix": [
+          [
+            17091,
+            147
+          ],
+          [
+            52,
+            5
+          ]
+        ],
+        "k": 865,
+        "precision_at_k_reorder": 0.006936416184971098,
+        "lift_at_k_reorder": 2.1046547003346516,
+        "precision_at_k_inactive": 0.9976878612716763,
+        "lift_at_k_inactive": 1.0009868639455646
+      },
+      "test": {
+        "n": 33847,
+        "base_rate_reorder": 0.005052146423612137,
+        "roc_auc": 0.5392840546549889,
+        "avg_precision": 0.008610484038091764,
+        "threshold": 0.791,
+        "f1": 0.023952095808383235,
+        "precision": 0.01818181818181818,
+        "recall": 0.03508771929824561,
+        "balanced_accuracy": 0.5127333120781523,
+        "confusion_matrix": [
+          [
+            33352,
+            324
+          ],
+          [
+            165,
+            6
+          ]
+        ],
+        "k": 1692,
+        "precision_at_k_reorder": 0.0076832151300236405,
+        "lift_at_k_reorder": 1.520782353835732,
+        "precision_at_k_inactive": 0.9964539007092199,
+        "lift_at_k_inactive": 1.001513694539285
+      }
+    },
+    "random_forest": {
+      "validation": {
+        "n": 17295,
+        "base_rate_reorder": 0.003295750216825672,
+        "roc_auc": 0.5887925085948424,
+        "avg_precision": 0.008704391482392063,
+        "threshold": 0.316,
+        "f1": 0.05333333333333334,
+        "precision": 0.1111111111111111,
+        "recall": 0.03508771929824561,
+        "balanced_accuracy": 0.5170797686872943,
+        "confusion_matrix": [
+          [
+            17222,
+            16
+          ],
+          [
+            55,
+            2
+          ]
+        ],
+        "k": 865,
+        "precision_at_k_reorder": 0.004624277456647399,
+        "lift_at_k_reorder": 1.4031031335564346,
+        "precision_at_k_inactive": 0.9988439306358381,
+        "lift_at_k_inactive": 1.0021467560242963
+      },
+      "test": {
+        "n": 33847,
+        "base_rate_reorder": 0.005052146423612137,
+        "roc_auc": 0.5647806340295447,
+        "avg_precision": 0.006744808008018819,
+        "threshold": 0.316,
+        "f1": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "balanced_accuracy": 0.499346715761967,
+        "confusion_matrix": [
+          [
+            33632,
+            44
+          ],
+          [
+            171,
+            0
+          ]
+        ],
+        "k": 1692,
+        "precision_at_k_reorder": 0.009456264775413711,
+        "lift_at_k_reorder": 1.8717321277978238,
+        "precision_at_k_inactive": 0.9964539007092199,
+        "lift_at_k_inactive": 1.001513694539285
+      }
+    },
+    "lightgbm": {
+      "validation": {
+        "n": 17295,
+        "base_rate_reorder": 0.003295750216825672,
+        "roc_auc": 0.544721168857868,
+        "avg_precision": 0.003928101325462439,
+        "threshold": 0.011,
+        "f1": 0.009993753903810118,
+        "precision": 0.005087440381558029,
+        "recall": 0.2807017543859649,
+        "balanced_accuracy": 0.5495920884703929,
+        "confusion_matrix": [
+          [
+            14109,
+            3129
+          ],
+          [
+            41,
+            16
+          ]
+        ],
+        "k": 865,
+        "precision_at_k_reorder": 0.004624277456647399,
+        "lift_at_k_reorder": 1.4031031335564346,
+        "precision_at_k_inactive": 0.9953757225433526,
+        "lift_at_k_inactive": 0.998667079788101
+      },
+      "test": {
+        "n": 33847,
+        "base_rate_reorder": 0.005052146423612137,
+        "roc_auc": 0.5519172555254788,
+        "avg_precision": 0.006495145527165576,
+        "threshold": 0.011,
+        "f1": 0.012152777777777778,
+        "precision": 0.006137120813606874,
+        "recall": 0.6140350877192983,
+        "balanced_accuracy": 0.5545528805979791,
+        "confusion_matrix": [
+          [
+            16672,
+            17004
+          ],
+          [
+            66,
+            105
+          ]
+        ],
+        "k": 1692,
+        "precision_at_k_reorder": 0.0070921985815602835,
+        "lift_at_k_reorder": 1.403799095848368,
+        "precision_at_k_inactive": 0.9940898345153665,
+        "lift_at_k_inactive": 0.9991376240896072
+      }
+    }
+  },
+  "best_model": "logistic_regression",
+  "selection_metric": "validation avg_precision (test never used for selection)",
+  "rare_event_note": "This is a rare-event problem: the reorder base rate is below 1% in every cohort (Olist is ~96.6% one-time buyers). Read AP against base_rate_reorder, prefer lift@K over accuracy, and treat ROC-AUC as secondary under this imbalance.",
+  "artifacts": {
+    "model_path": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\churn_model.joblib",
+    "metrics_path": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\churn_metrics.json",
+    "n_features": 21,
+    "feature_names": [
+      "recency_days",
+      "tenure_days",
+      "frequency_orders",
+      "monetary_total",
+      "monetary_mean",
+      "monetary_max",
+      "n_items_total",
+      "share_orders_weekend",
+      "share_orders_late",
+      "avg_delivery_days",
+      "has_delivered_order",
+      "n_distinct_categories",
+      "n_distinct_sellers",
+      "avg_payment_installments",
+      "state_SP",
+      "state_RJ",
+      "state_MG",
+      "state_RS",
+      "state_PR",
+      "state_SC",
+      "state_other"
+    ]
+  }
+}

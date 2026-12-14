@@ -1,0 +1,485 @@
+{
+  "task": "customer_lifetime_value",
+  "contract": "two-part hurdle: score = P(reorder) x E[revenue | reorder]; snapshot/labels/cohorts shared with Tasks 4.3 and 4.4 (midnight instant, window (snapshot, snapshot+60], entity-disjoint cohorts, train-fitted preprocessing)",
+  "snapshot": "2018-06-01",
+  "label_window": {
+    "start_exclusive": "2018-06-01",
+    "end_inclusive": "2018-07-31",
+    "horizon_days": 60
+  },
+  "population": {
+    "customers": 77808,
+    "reorderers": 317,
+    "reorder_rate": 0.00407413119473576,
+    "revenue_positive": 316,
+    "zero_revenue_reorderers": 1,
+    "window_revenue_total": 52079.17999999999
+  },
+  "cohorts": {
+    "train": {
+      "n": 26666,
+      "reorderers": 89,
+      "revenue_total": 12924.96
+    },
+    "val": {
+      "n": 17295,
+      "reorderers": 57,
+      "revenue_total": 9523.96
+    },
+    "test": {
+      "n": 33847,
+      "reorderers": 171,
+      "revenue_total": 29630.260000000002
+    }
+  },
+  "propensity": {
+    "selection": "validation average precision (ADR-024); test never selects",
+    "best": "logistic_regression",
+    "candidates": {
+      "majority_baseline": {
+        "validation": {
+          "n": 17295,
+          "base_rate_reorder": 0.003295750216825672,
+          "roc_auc": 0.5,
+          "avg_precision": 0.003295750216825672,
+          "threshold": 0.001,
+          "f1": 0.00656984785615491,
+          "precision": 0.003295750216825672,
+          "recall": 1.0,
+          "balanced_accuracy": 0.5,
+          "confusion_matrix": [
+            [
+              0,
+              17238
+            ],
+            [
+              0,
+              57
+            ]
+          ],
+          "k": 865,
+          "precision_at_k_reorder": 0.0023121387283236996,
+          "lift_at_k_reorder": 0.7015515667782173,
+          "precision_at_k_inactive": 0.9976878612716763,
+          "lift_at_k_inactive": 1.0009868639455646
+        },
+        "test": {
+          "n": 33847,
+          "base_rate_reorder": 0.005052146423612137,
+          "roc_auc": 0.5,
+          "avg_precision": 0.005052146423612137,
+          "threshold": 0.001,
+          "f1": 0.010053501087659475,
+          "precision": 0.005052146423612137,
+          "recall": 1.0,
+          "balanced_accuracy": 0.5,
+          "confusion_matrix": [
+            [
+              0,
+              33676
+            ],
+            [
+              0,
+              171
+            ]
+          ],
+          "k": 1692,
+          "precision_at_k_reorder": 0.005319148936170213,
+          "lift_at_k_reorder": 1.052849321886276,
+          "precision_at_k_inactive": 0.9946808510638298,
+          "lift_at_k_inactive": 0.9997316417020266
+        }
+      },
+      "logistic_regression": {
+        "validation": {
+          "n": 17295,
+          "base_rate_reorder": 0.003295750216825672,
+          "roc_auc": 0.5558222043099394,
+          "avg_precision": 0.015610829623097483,
+          "threshold": 0.791,
+          "f1": 0.04784688995215311,
+          "precision": 0.03289473684210526,
+          "recall": 0.08771929824561403,
+          "balanced_accuracy": 0.5395958134110075,
+          "confusion_matrix": [
+            [
+              17091,
+              147
+            ],
+            [
+              52,
+              5
+            ]
+          ],
+          "k": 865,
+          "precision_at_k_reorder": 0.006936416184971098,
+          "lift_at_k_reorder": 2.1046547003346516,
+          "precision_at_k_inactive": 0.9976878612716763,
+          "lift_at_k_inactive": 1.0009868639455646
+        },
+        "test": {
+          "n": 33847,
+          "base_rate_reorder": 0.005052146423612137,
+          "roc_auc": 0.5392840546549889,
+          "avg_precision": 0.008610484038091764,
+          "threshold": 0.791,
+          "f1": 0.023952095808383235,
+          "precision": 0.01818181818181818,
+          "recall": 0.03508771929824561,
+          "balanced_accuracy": 0.5127333120781523,
+          "confusion_matrix": [
+            [
+              33352,
+              324
+            ],
+            [
+              165,
+              6
+            ]
+          ],
+          "k": 1692,
+          "precision_at_k_reorder": 0.0076832151300236405,
+          "lift_at_k_reorder": 1.520782353835732,
+          "precision_at_k_inactive": 0.9964539007092199,
+          "lift_at_k_inactive": 1.001513694539285
+        }
+      },
+      "random_forest": {
+        "validation": {
+          "n": 17295,
+          "base_rate_reorder": 0.003295750216825672,
+          "roc_auc": 0.5887925085948424,
+          "avg_precision": 0.008704391482392063,
+          "threshold": 0.316,
+          "f1": 0.05333333333333334,
+          "precision": 0.1111111111111111,
+          "recall": 0.03508771929824561,
+          "balanced_accuracy": 0.5170797686872943,
+          "confusion_matrix": [
+            [
+              17222,
+              16
+            ],
+            [
+              55,
+              2
+            ]
+          ],
+          "k": 865,
+          "precision_at_k_reorder": 0.004624277456647399,
+          "lift_at_k_reorder": 1.4031031335564346,
+          "precision_at_k_inactive": 0.9988439306358381,
+          "lift_at_k_inactive": 1.0021467560242963
+        },
+        "test": {
+          "n": 33847,
+          "base_rate_reorder": 0.005052146423612137,
+          "roc_auc": 0.5647806340295447,
+          "avg_precision": 0.006744808008018819,
+          "threshold": 0.316,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "balanced_accuracy": 0.499346715761967,
+          "confusion_matrix": [
+            [
+              33632,
+              44
+            ],
+            [
+              171,
+              0
+            ]
+          ],
+          "k": 1692,
+          "precision_at_k_reorder": 0.009456264775413711,
+          "lift_at_k_reorder": 1.8717321277978238,
+          "precision_at_k_inactive": 0.9964539007092199,
+          "lift_at_k_inactive": 1.001513694539285
+        }
+      },
+      "lightgbm": {
+        "validation": {
+          "n": 17295,
+          "base_rate_reorder": 0.003295750216825672,
+          "roc_auc": 0.544721168857868,
+          "avg_precision": 0.003928101325462439,
+          "threshold": 0.011,
+          "f1": 0.009993753903810118,
+          "precision": 0.005087440381558029,
+          "recall": 0.2807017543859649,
+          "balanced_accuracy": 0.5495920884703929,
+          "confusion_matrix": [
+            [
+              14109,
+              3129
+            ],
+            [
+              41,
+              16
+            ]
+          ],
+          "k": 865,
+          "precision_at_k_reorder": 0.004624277456647399,
+          "lift_at_k_reorder": 1.4031031335564346,
+          "precision_at_k_inactive": 0.9953757225433526,
+          "lift_at_k_inactive": 0.998667079788101
+        },
+        "test": {
+          "n": 33847,
+          "base_rate_reorder": 0.005052146423612137,
+          "roc_auc": 0.5519172555254788,
+          "avg_precision": 0.006495145527165576,
+          "threshold": 0.011,
+          "f1": 0.012152777777777778,
+          "precision": 0.006137120813606874,
+          "recall": 0.6140350877192983,
+          "balanced_accuracy": 0.5545528805979791,
+          "confusion_matrix": [
+            [
+              16672,
+              17004
+            ],
+            [
+              66,
+              105
+            ]
+          ],
+          "k": 1692,
+          "precision_at_k_reorder": 0.0070921985815602835,
+          "lift_at_k_reorder": 1.403799095848368,
+          "precision_at_k_inactive": 0.9940898345153665,
+          "lift_at_k_inactive": 0.9991376240896072
+        }
+      }
+    }
+  },
+  "value": {
+    "selection": "validation MAE in BRL; ties -> declaration order",
+    "best": "lightgbm_value",
+    "train_positives": 89,
+    "val_positives": 57,
+    "test_positives": 171,
+    "validation": {
+      "mean_value": {
+        "n": 57,
+        "mae": 111.35395623891189,
+        "rmse": 205.00530535080145,
+        "mean_error": -21.86274788093829,
+        "mean_actual": 167.08701754385964,
+        "mean_predicted": 145.2242696629214
+      },
+      "ridge_value": {
+        "n": 57,
+        "mae": 118.81397924116749,
+        "rmse": 207.9270496652334,
+        "mean_error": 10.272106206451143,
+        "mean_actual": 167.08701754385964,
+        "mean_predicted": 177.35912375031077
+      },
+      "lightgbm_value": {
+        "n": 57,
+        "mae": 105.68110686781729,
+        "rmse": 198.38362119605955,
+        "mean_error": -22.898833643238213,
+        "mean_actual": 167.08701754385964,
+        "mean_predicted": 144.18818390062142
+      }
+    },
+    "test": {
+      "mean_value": {
+        "n": 171,
+        "mae": 107.40127472238649,
+        "rmse": 198.37114491854143,
+        "mean_error": -28.05210460608449,
+        "mean_actual": 173.27637426900583,
+        "mean_predicted": 145.22426966292142
+      },
+      "ridge_value": {
+        "n": 171,
+        "mae": 124.59238525178829,
+        "rmse": 199.37075362021915,
+        "mean_error": 24.71410301923337,
+        "mean_actual": 173.27637426900583,
+        "mean_predicted": 197.9904772882392
+      },
+      "lightgbm_value": {
+        "n": 171,
+        "mae": 104.15475542947873,
+        "rmse": 201.87736780011844,
+        "mean_error": -42.21213005022253,
+        "mean_actual": 173.27637426900583,
+        "mean_predicted": 131.0642442187833
+      }
+    },
+    "test_mae_ci": {
+      "low": 80.91317447739868,
+      "high": 133.47484697923323,
+      "level": 0.95,
+      "method": "percentile_bootstrap",
+      "n": 171,
+      "estimate": 104.15475542947873,
+      "n_resamples": 1000
+    },
+    "test_mae_improvement_vs_mean_value": {
+      "low": -3.50403002442933,
+      "high": 10.366740917223227,
+      "level": 0.95,
+      "method": "percentile_bootstrap",
+      "n": 171,
+      "estimate": 3.2465192929077644,
+      "n_resamples": 1000,
+      "definition": "paired bootstrap of |error_baseline| - |error_chosen| over the same test reorderers; positive = chosen better, CI excluding 0 = distinguishable from the baseline"
+    }
+  },
+  "calibration": {
+    "method": "Platt scaling on validation logits of the chosen propensity (strictly monotone: ranking metrics invariant)",
+    "fit_cohort": "validation",
+    "mean_p_raw_test": 0.5436279063234833,
+    "mean_p_calibrated_test": 0.003674366067264135,
+    "test_base_rate": 0.005052146423612137,
+    "score_ratio_raw": 85.15466108364411,
+    "score_ratio_calibrated": 0.5735222121302173
+  },
+  "combined": {
+    "split": "test",
+    "note": "score = p_hat x value_hat; capture % is the share of the split's ACTUAL window revenue falling in the top deciles of the score (random anchor = 10%)",
+    "n": 33847,
+    "spearman": -0.0062603411868040375,
+    "total_predicted_revenue": 16993.61226119349,
+    "total_actual_revenue": 29630.260000000002,
+    "calibration_ratio": 0.5735222121302173,
+    "mae": 1.3718989931570655,
+    "top_decile_capture_pct": 10.601391955386148,
+    "top_decile_lift": 1.0601391955386148,
+    "deciles": [
+      {
+        "decile": 0,
+        "n": 3385,
+        "revenue": 3141.2200000000003,
+        "mean_actual": 0.9279822747415067,
+        "mean_score": 1.0284113455581374,
+        "cumulative_capture_pct": 10.601391955386148
+      },
+      {
+        "decile": 1,
+        "n": 3385,
+        "revenue": 1660.4899999999998,
+        "mean_actual": 0.4905435745937961,
+        "mean_score": 0.7337215018364537,
+        "cumulative_capture_pct": 16.205426479551647
+      },
+      {
+        "decile": 2,
+        "n": 3385,
+        "revenue": 3475.27,
+        "mean_actual": 1.0266676514032496,
+        "mean_score": 0.6123193618852341,
+        "cumulative_capture_pct": 27.934213199614177
+      },
+      {
+        "decile": 3,
+        "n": 3384,
+        "revenue": 1461.4099999999999,
+        "mean_actual": 0.4318587470449172,
+        "mean_score": 0.5237846981012165,
+        "cumulative_capture_pct": 32.866367018041686
+      },
+      {
+        "decile": 4,
+        "n": 3385,
+        "revenue": 2541.44,
+        "mean_actual": 0.7507946824224521,
+        "mean_score": 0.46120440386925127,
+        "cumulative_capture_pct": 41.44354453858994
+      },
+      {
+        "decile": 5,
+        "n": 3385,
+        "revenue": 4355.72,
+        "mean_actual": 1.286771048744461,
+        "mean_score": 0.4118331079992919,
+        "cumulative_capture_pct": 56.14378679093602
+      },
+      {
+        "decile": 6,
+        "n": 3384,
+        "revenue": 3065.3300000000004,
+        "mean_actual": 0.9058303782505911,
+        "mean_score": 0.37340418006314247,
+        "cumulative_capture_pct": 66.4890554453454
+      },
+      {
+        "decile": 7,
+        "n": 3385,
+        "revenue": 3437.27,
+        "mean_actual": 1.0154416543574594,
+        "mean_score": 0.3427141558540305,
+        "cumulative_capture_pct": 78.08959489386862
+      },
+      {
+        "decile": 8,
+        "n": 3385,
+        "revenue": 1908.6,
+        "mean_actual": 0.5638404726735597,
+        "mean_score": 0.2995904560488952,
+        "cumulative_capture_pct": 84.5309828533398
+      },
+      {
+        "decile": 9,
+        "n": 3384,
+        "revenue": 4583.51,
+        "mean_actual": 1.3544651300236408,
+        "mean_score": 0.23362035464145006,
+        "cumulative_capture_pct": 100.0
+      }
+    ],
+    "propensity_component": {
+      "spearman": 0.009624583683889795,
+      "top_decile_capture_pct": 10.610740506495722
+    },
+    "value_component": {
+      "spearman": -0.01310303295196004,
+      "top_decile_capture_pct": 5.066172217186079
+    }
+  },
+  "limitations": [
+    "the combined score does NOT rank test-cohort revenue above chance (Spearman ~ 0, top-decile ~ 1.06x the 10% anchor): the decomposition shows part 1 contributes a weak positive signal while part 2's ranking among test reorderers is noise \u2014 its MAE beats the baseline but predicting near-constant values cannot order customers; at a 0.41% base rate with 89 training reorderers this is the honest ceiling of the pre-registered design, not a tuning failure (the test cohort never influenced any choice)",
+    "the value model trains on 89 reorderers \u2014 thin by necessity (0.41% base rate); its test MAE carries a bootstrap CI and the paired improvement vs the mean_value baseline is reported with its own CI \u2014 if that CI spans 0 the models are statistically indistinguishable on this split",
+    "one snapshot, one label window: cohorts differ in customer vintage, not in label period, so this is cross-sectional evidence at 2018-06-01, not temporal generalisation",
+    "11,812 in-window orders belong to customers whose first order is AFTER the snapshot \u2014 new customers are unscoreable by construction and excluded from every metric here",
+    "part-1 discrimination is inherently weak at a 0.41% base rate (Task 4.3: lift@5% ~ 1.5) \u2014 the decile capture is capped by it, and no modelling choice removes that cap",
+    "24 in-window orders carry zero payment (775 all-time); revenue includes them, so one reorderer's realised value is exactly 0 BRL",
+    "CLV here is a 60-day revenue extrapolation: no lifetime extrapolation, no discounting, no margin \u2014 it is revenue, not profit",
+    "hyper-parameters are pre-registered constants; 89 training rows leave no data for tuning without leaking validation"
+  ],
+  "artifacts": {
+    "model_path": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\clv_model.joblib",
+    "metrics_path": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\clv_metrics.json",
+    "report_path": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\customer_lifetime_value.md",
+    "n_features": 21,
+    "feature_names": [
+      "recency_days",
+      "tenure_days",
+      "frequency_orders",
+      "monetary_total",
+      "monetary_mean",
+      "monetary_max",
+      "n_items_total",
+      "share_orders_weekend",
+      "share_orders_late",
+      "avg_delivery_days",
+      "has_delivered_order",
+      "n_distinct_categories",
+      "n_distinct_sellers",
+      "avg_payment_installments",
+      "state_SP",
+      "state_RJ",
+      "state_MG",
+      "state_RS",
+      "state_PR",
+      "state_SC",
+      "state_other"
+    ]
+  }
+}
