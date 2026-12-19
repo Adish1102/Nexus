@@ -1,0 +1,297 @@
+{
+  "task": "6.3_retention_strategy_evaluation_and_prioritisation",
+  "business_problem": "compare retention interventions, expose assumption leverage and rank criteria before the contact budget is spent - advice only; a human decides",
+  "inputs": {
+    "engine": "nexus.prescriptive.retention.compute_decisions (Task 6.2, reused)",
+    "parameters": {
+      "recovery_rate": 0.1,
+      "revenue_window_days": 60,
+      "max_contacts": 2000,
+      "cost_service_recovery_brl": 25.0,
+      "cost_loyalty_recognition_brl": 5.0,
+      "cost_automated_reengagement_brl": 1.0,
+      "discount_rate": 0.1,
+      "discount_min_revenue_at_risk_brl": 100.0,
+      "weight_value": 0.5,
+      "weight_risk": 0.3,
+      "weight_segment": 0.2
+    },
+    "eligibility_rule": "observed revenue > 0 in (snapshot - 60d, snapshot]",
+    "cost_gate": "paid intervention only if recovery_rate * revenue_at_risk >= cost",
+    "cost_table": {
+      "service_recovery": {
+        "fixed_brl": 25.0
+      },
+      "loyalty_recognition": {
+        "fixed_brl": 5.0
+      },
+      "automated_reengagement": {
+        "fixed_brl": 1.0
+      },
+      "discount_10pct": {
+        "proportional_rate": 0.1,
+        "basis": "customer AOV",
+        "min_revenue_at_risk_brl": 100.0
+      },
+      "no_action": {
+        "fixed_brl": 0.0
+      },
+      "provenance": "declared parameters in RetentionConfig \u2014 not observed costs"
+    },
+    "outcome_window": "(snapshot, label_end] = (2018-06-01, 2018-07-31] - the Phase-4 training label window, reused unchanged"
+  },
+  "honesty": {
+    "predicted_vs_incremental": "Predicted retention probability ranks customers by how likely they are to reorder on their own; incremental treatment effect would measure how much an intervention CHANGES that probability. The first exists here as a model output (discrimination is weak \u2014 see models/churn_metrics.json); the second does not: no experiment, treatment log or control group exists in this dataset, so every benefit figure in this artefact is a declared-assumption projection.",
+    "causal_evidence_available": false,
+    "causal_evidence_reason": "no treatment/control groups, campaign log or assignment data exists in the 9 CSVs or 27 tables (observed during the Phase-6 pre-inspection)",
+    "observed_outcome_note": "observed_* values are the marketplace's natural behaviour in the 60 days after the scoring snapshot: no customer in this project was contacted, so these outcomes validate ranking association only and can never be attributed to an intervention"
+  },
+  "metric_provenance": {
+    "predicted_reorder_rate": "model prediction (Platt-calibrated propensity) \u2014 not an outcome",
+    "top_k_predicted_reorder_rate": "model prediction (Platt-calibrated propensity) \u2014 not an outcome",
+    "observed_reorder_rate_60d": "observed natural outcome in (snapshot, label_end] \u2014 association only",
+    "top_k_observed_reorder_rate_60d": "observed natural outcome in (snapshot, label_end] \u2014 association only",
+    "observed_future_revenue_brl": "observed natural outcome window revenue \u2014 association only",
+    "top_k_observed_future_revenue_brl": "observed natural outcome window revenue \u2014 association only",
+    "revenue_at_risk_brl": "observed history (60 days before the snapshot)",
+    "top_k_revenue_at_risk_brl": "observed history (60 days before the snapshot)",
+    "contact_list_cost_brl": "declared parameter x rule table \u2014 not an observed spend",
+    "total_cost_brl": "declared parameter x rule table \u2014 not an observed spend",
+    "contact_list_declared_benefit_brl": "declared recovery-rate projection \u2014 not a measured effect",
+    "total_declared_benefit_brl": "declared recovery-rate projection \u2014 not a measured effect",
+    "incremental_effect": "always null \u2014 no experimental or causal evidence exists"
+  },
+  "declared_assumptions": [
+    "declared recovery rate 10% of at-risk revenue \u2014 planning assumption with no experimental evidence behind it",
+    "revenue at risk is observed history (window before the snapshot), not a forecast",
+    "intervention costs are declared parameters, not vendor quotes",
+    "cost gate: expected benefit >= cost for every paid intervention",
+    "sensitivity rates [0.05, 0.1, 0.2] are declared scenarios, not estimates"
+  ],
+  "uncertainty_statement": "No treatment-effect estimate exists for this customer: the probability is a model output from observational data and the expected benefit is an assumption-based projection, not a measured effect.",
+  "limitations": [
+    "observational data only \u2014 no treatment/control groups exist in this dataset",
+    "single marketplace snapshot (2016-2018); reorder base rate below 1% in every cohort",
+    "value model's MAE edge over the mean baseline is not statistically distinguishable (paired CI spans 0) \u2014 sizing uses observed revenue only",
+    "calibrated probability level rests on Platt scaling fitted on the validation cohort",
+    "observed outcomes predate any intervention: this project ran no contact campaign",
+    "strategy-level observed rates are unadjusted natural base rates \u2014 no control group exists to adjust them against"
+  ],
+  "strategy_comparison": [
+    {
+      "intervention": "automated_reengagement",
+      "eligible_count": 12972,
+      "contact_list_count": 1858,
+      "revenue_at_risk_brl": 2175996.9,
+      "share_of_at_risk_revenue": 0.956359882709677,
+      "contact_list_cost_brl": 1858.0,
+      "contact_list_declared_benefit_brl": 93005.316,
+      "benefit_cost_ratio": 50.056682454251884,
+      "mean_priority_score": 40.28780300903077,
+      "predicted_reorder_rate": 0.0037433407978003444,
+      "observed_reorder_rate_60d": 0.0067838421214924454,
+      "observed_future_revenue_brl": 16442.59,
+      "incremental_effect": null,
+      "incremental_effect_reason": "no treatment/control groups, campaign log or assignment data exists in the 9 CSVs or 27 tables (observed during the Phase-6 pre-inspection)"
+    },
+    {
+      "intervention": "discount_10pct",
+      "eligible_count": 242,
+      "contact_list_count": 125,
+      "revenue_at_risk_brl": 77901.97999999998,
+      "share_of_at_risk_revenue": 0.03423825119220142,
+      "contact_list_cost_brl": 3228.6728166666667,
+      "contact_list_declared_benefit_brl": 5974.438,
+      "benefit_cost_ratio": 1.8504315361901877,
+      "mean_priority_score": 61.97422318666605,
+      "predicted_reorder_rate": 0.010088835476128113,
+      "observed_reorder_rate_60d": 0.024793388429752067,
+      "observed_future_revenue_brl": 867.0699999999999,
+      "incremental_effect": null,
+      "incremental_effect_reason": "no treatment/control groups, campaign log or assignment data exists in the 9 CSVs or 27 tables (observed during the Phase-6 pre-inspection)"
+    },
+    {
+      "intervention": "loyalty_recognition",
+      "eligible_count": 157,
+      "contact_list_count": 8,
+      "revenue_at_risk_brl": 16116.83,
+      "share_of_at_risk_revenue": 0.0070834152605878265,
+      "contact_list_cost_brl": 40.0,
+      "contact_list_declared_benefit_brl": 255.983,
+      "benefit_cost_ratio": 6.3995750000000005,
+      "mean_priority_score": 42.19795988565872,
+      "predicted_reorder_rate": 0.010119760387133615,
+      "observed_reorder_rate_60d": 0.025477707006369428,
+      "observed_future_revenue_brl": 646.44,
+      "incremental_effect": null,
+      "incremental_effect_reason": "no treatment/control groups, campaign log or assignment data exists in the 9 CSVs or 27 tables (observed during the Phase-6 pre-inspection)"
+    },
+    {
+      "intervention": "no_action",
+      "eligible_count": 45,
+      "contact_list_count": 0,
+      "revenue_at_risk_brl": 1712.8,
+      "share_of_at_risk_revenue": 0.0007527828771746571,
+      "contact_list_cost_brl": 0.0,
+      "contact_list_declared_benefit_brl": 0.0,
+      "benefit_cost_ratio": null,
+      "mean_priority_score": 27.434578936478385,
+      "predicted_reorder_rate": 0.007016776434030831,
+      "observed_reorder_rate_60d": 0.044444444444444446,
+      "observed_future_revenue_brl": 100.47999999999999,
+      "incremental_effect": null,
+      "incremental_effect_reason": "no treatment/control groups, campaign log or assignment data exists in the 9 CSVs or 27 tables (observed during the Phase-6 pre-inspection)"
+    },
+    {
+      "intervention": "service_recovery",
+      "eligible_count": 9,
+      "contact_list_count": 9,
+      "revenue_at_risk_brl": 3562.35,
+      "share_of_at_risk_revenue": 0.0015656679603591429,
+      "contact_list_cost_brl": 225.0,
+      "contact_list_declared_benefit_brl": 356.235,
+      "benefit_cost_ratio": 1.5832666666666668,
+      "mean_priority_score": 69.91351127663977,
+      "predicted_reorder_rate": 0.012277872167359575,
+      "observed_reorder_rate_60d": 0.1111111111111111,
+      "observed_future_revenue_brl": 94.2,
+      "incremental_effect": null,
+      "incremental_effect_reason": "no treatment/control groups, campaign log or assignment data exists in the 9 CSVs or 27 tables (observed during the Phase-6 pre-inspection)"
+    }
+  ],
+  "ranking_criteria_comparison": [
+    {
+      "criterion": "composite_priority",
+      "top_k": 2000,
+      "top_k_revenue_at_risk_brl": 995919.72,
+      "share_of_at_risk_revenue": 0.4377109483048686,
+      "top_k_predicted_reorder_rate": 0.0028797269546115877,
+      "top_k_observed_reorders_60d": 19,
+      "top_k_observed_reorder_rate_60d": 0.0095,
+      "top_k_observed_future_revenue_brl": 6197.25,
+      "share_of_observed_future_revenue": 0.34143160789784244,
+      "interpretation": "association-level: natural outcomes of the ranked customers; no intervention was delivered to anyone"
+    },
+    {
+      "criterion": "revenue_at_risk_only",
+      "top_k": 2000,
+      "top_k_revenue_at_risk_brl": 1076725.81,
+      "share_of_at_risk_revenue": 0.47322556818076444,
+      "top_k_predicted_reorder_rate": 0.0035314123522016032,
+      "top_k_observed_reorders_60d": 15,
+      "top_k_observed_reorder_rate_60d": 0.0075,
+      "top_k_observed_future_revenue_brl": 4449.37,
+      "share_of_observed_future_revenue": 0.24513381794060643,
+      "interpretation": "association-level: natural outcomes of the ranked customers; no intervention was delivered to anyone"
+    },
+    {
+      "criterion": "churn_risk_only",
+      "top_k": 2000,
+      "top_k_revenue_at_risk_brl": 701386.3,
+      "share_of_at_risk_revenue": 0.308262258830504,
+      "top_k_predicted_reorder_rate": 0.002055490486220885,
+      "top_k_observed_reorders_60d": 15,
+      "top_k_observed_reorder_rate_60d": 0.0075,
+      "top_k_observed_future_revenue_brl": 3025.4399999999996,
+      "share_of_observed_future_revenue": 0.16668374582249357,
+      "interpretation": "association-level: natural outcomes of the ranked customers; no intervention was delivered to anyone"
+    },
+    {
+      "criterion": "customer_id_reference",
+      "top_k": 2000,
+      "top_k_revenue_at_risk_brl": 333658.8,
+      "share_of_at_risk_revenue": 0.14664446021639624,
+      "top_k_predicted_reorder_rate": 0.003914978223586624,
+      "top_k_observed_reorders_60d": 19,
+      "top_k_observed_reorder_rate_60d": 0.0095,
+      "top_k_observed_future_revenue_brl": 4301.2,
+      "share_of_observed_future_revenue": 0.23697053239585297,
+      "interpretation": "association-level: natural outcomes of the ranked customers; no intervention was delivered to anyone"
+    }
+  ],
+  "ranking_decision": "the composite priority formula (Task 6.2, ADR-031) remains the canonical ranking; the criteria table is association-level evidence for that choice, not a switch \u2014 changing the criterion would change who gets contacted",
+  "sensitivity_recovery_rate": [
+    {
+      "recovery_rate": 0.05,
+      "intervention_counts": {
+        "automated_reengagement": 12894,
+        "discount_10pct": 123,
+        "loyalty_recognition": 166,
+        "no_action": 240,
+        "service_recovery": 2
+      },
+      "actioned": 13185,
+      "contact_list_size": 2000,
+      "total_cost_brl": 4320.206733333333,
+      "total_declared_benefit_brl": 49795.98600000001,
+      "actioned_observed_reorders_60d": 94,
+      "actioned_observed_reorder_rate_60d": 0.007129313613955252
+    },
+    {
+      "recovery_rate": 0.1,
+      "intervention_counts": {
+        "automated_reengagement": 12972,
+        "discount_10pct": 242,
+        "loyalty_recognition": 157,
+        "no_action": 45,
+        "service_recovery": 9
+      },
+      "actioned": 13380,
+      "contact_list_size": 2000,
+      "total_cost_brl": 5351.672816666667,
+      "total_declared_benefit_brl": 99591.97200000002,
+      "actioned_observed_reorders_60d": 99,
+      "actioned_observed_reorder_rate_60d": 0.007399103139013453
+    },
+    {
+      "recovery_rate": 0.2,
+      "intervention_counts": {
+        "automated_reengagement": 12972,
+        "discount_10pct": 268,
+        "loyalty_recognition": 160,
+        "no_action": 4,
+        "service_recovery": 21
+      },
+      "actioned": 13421,
+      "contact_list_size": 2000,
+      "total_cost_brl": 5696.75965,
+      "total_declared_benefit_brl": 199183.94400000005,
+      "actioned_observed_reorders_60d": 101,
+      "actioned_observed_reorder_rate_60d": 0.007525519707920423
+    }
+  ],
+  "population_outcomes_60d": {
+    "scored": {
+      "n": 77808,
+      "observed_reorders_60d": 317,
+      "observed_reorder_rate_60d": 0.00407413119473576,
+      "observed_future_revenue_brl": 52079.17999999999
+    },
+    "eligible": {
+      "n": 13425,
+      "observed_reorders_60d": 101,
+      "observed_reorder_rate_60d": 0.007523277467411545,
+      "observed_future_revenue_brl": 18150.78
+    },
+    "contact_list": {
+      "n": 2000,
+      "observed_reorders_60d": 19,
+      "observed_reorder_rate_60d": 0.0095,
+      "observed_future_revenue_brl": 6197.25
+    },
+    "S7_preliminary": {
+      "status": "preliminary \u2014 formally validated at Task 6.9 (criterion S7)",
+      "contact_list_vs_eligible_base_rate_ratio": 1.2627475247524753,
+      "note": "association-level validation of ranking usefulness on held-out outcomes; not evidence that contacting produces reorders"
+    }
+  },
+  "evidence": {
+    "churn_metrics.json_sha256": "92eb2a5f8c75bb4147e9aafde0a184bc134d018293ffd9e4afd2cbf2d20de3af",
+    "clv_metrics.json_sha256": "55e7f4854b96e1caaa32656cd84fb934f244a051c021b93d84d219b2827a21e2",
+    "rfm_segments.json_sha256": "a253d5b814e356459ba19205535f8fcbc0a7932f548c69c47c3215771f3b4ad2",
+    "churn_model.joblib_sha256": "58a0e244549a4db03118097ac2cf69be2c1f6938b11b35f24f248333ecadfaea",
+    "clv_model.joblib_sha256": "7e6407794491c118e472028193e1ecf282b33c70258b2d70905c86c06d6946d0",
+    "rfm_model.joblib_sha256": "600e495b2ce2b7641e09ec49bb9f6542f37eea1ce44589af4b2a640985338d72",
+    "retention_recommendations.json_sha256": "76bbf667107e330fc595a3a195c43964de3f30d8e3b9a0beabb87c085094f957"
+  }
+}

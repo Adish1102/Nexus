@@ -5,6 +5,12 @@ stays diffable and testable. Regenerate with:
 
     uv run python powerbi/build_pbip.py
 
+Task 6.8: the generator also flattens decisions/unified_recommendations.json
+into powerbi/data/recommendations.csv + recommendation_metrics.csv, which the
+`recommendations` / `recommendation_metrics` tables read through CSV
+partitions (no database involved). The CSV paths baked into the generated M
+are absolute - re-run this generator after moving the repository.
+
 Validation (see powerbi/README.md): Gate A = powerbi-report-author validate,
 Gate B = Tabular Editor 2 + tools/te-check.cs (mandatory before opening
 Desktop after model edits), Gate C = Desktop open + screenshot.
@@ -13,11 +19,22 @@ Desktop after model edits), Gate C = Desktop open + screenshot.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import re
 import shutil
 import uuid
 from pathlib import Path
+
+from nexus.evaluation.model_reports import _load
+from nexus.prescriptive.unified import (
+    CAMPAIGN_FILE,
+    INVENTORY_FILE,
+    OUTPUT_NAME,
+    RETENTION_FILE,
+    classify_metrics,
+    priority_band,
+)
 
 HERE = Path(__file__).resolve().parent
 THEME_SRC = HERE / "assets" / "CY24SU10.json"
@@ -258,7 +275,196 @@ TABLES: list[dict] = [
             ("revenue_rank", "int64", "0"),
         ],
     },
+    # --- Task 6.8 Decision Center (CSV partitions, no database) ---
+    {
+        "name": "recommendations",
+        "csv": True,
+        "summary": (
+            "Decision Center recommendations flattened from "
+            "decisions/unified_recommendations.json (Task 6.8, CSV partition)"
+        ),
+        "measures": [
+            ("Recommendation Count", "COUNTROWS('recommendations')", "#,##0"),
+            (
+                "High Priority Count",
+                'CALCULATE([Recommendation Count], '
+                "'recommendations'[priority_band] = \"high\")",
+                "#,##0",
+            ),
+            (
+                "Est. Benefit (BRL)",
+                "SUM('recommendations'[expected_benefit_brl])",
+                "#,##0.00",
+            ),
+        ],
+        "columns": [
+            ("recommendation_id", "string", None),
+            ("source_engine", "string", None),
+            ("recommendation_type", "string", None),
+            ("entity_type", "string", None),
+            ("entity_id", "string", None),
+            ("source_rank", "int64", "#,##0"),
+            ("priority_percentile", "decimal", "0.0000"),
+            ("priority_band", "string", None),
+            ("priority_basis", "string", None),
+            ("segment_id", "int64", "0"),
+            ("segment_name", "string", None),
+            ("product_category", "string", None),
+            ("expected_benefit_brl", "decimal", "#,##0.00"),
+            ("cost_brl", "decimal", "#,##0.00"),
+            ("revenue_at_risk_brl", "decimal", "#,##0.00"),
+            ("list_size", "int64", "#,##0"),
+            ("flags", "string", None),
+            ("source_artefact", "string", None),
+        ],
+    },
+    {
+        "name": "recommendation_metrics",
+        "csv": True,
+        "summary": (
+            "Long-format supporting metrics with declared provenance class "
+            "(actual / model_prediction / estimated_outcome), Task 6.8"
+        ),
+        "measures": [
+            ("Evidence Rows", "COUNTROWS('recommendation_metrics')", "#,##0"),
+        ],
+        "columns": [
+            ("recommendation_id", "string", None),
+            ("metric_name", "string", None),
+            ("metric_class", "string", None),
+            ("metric_value", "decimal", "0.######"),
+            ("provenance", "string", None),
+        ],
+    },
 ]
+
+
+# ---------------------------------------------------------------------------
+# Recommendation CSV export (Task 6.8)
+#
+# build_pbip() flattens the unified artefact into two CSVs consumed by the
+# tables above through CSV partitions: one wide row per recommendation
+# (priority, business impact, target, filter dimensions) and one long row per
+# numeric supporting metric carrying its declared provenance class. The class
+# mapping itself lives in nexus.prescriptive.unified (single source shared
+# with the static Decision Center export).
+# ---------------------------------------------------------------------------
+
+DECISIONS_DIR = HERE.parent / "decisions"
+
+REC_COLUMNS = (
+    "recommendation_id",
+    "source_engine",
+    "recommendation_type",
+    "entity_type",
+    "entity_id",
+    "source_rank",
+    "priority_percentile",
+    "priority_band",
+    "priority_basis",
+    "segment_id",
+    "segment_name",
+    "product_category",
+    "expected_benefit_brl",
+    "cost_brl",
+    "revenue_at_risk_brl",
+    "list_size",
+    "flags",
+    "source_artefact",
+)
+
+ARTIFACT_BY_ENGINE = {
+    "retention": RETENTION_FILE,
+    "inventory": INVENTORY_FILE,
+    "campaign": CAMPAIGN_FILE,
+}
+
+
+def _flat_row(rec: dict) -> list:
+    """One CSV row per recommendation; empty string = null in Power Query."""
+    prio = rec["priority"]
+    metrics = rec["supporting_metrics"]
+    target = rec["target_entity"]
+    pct = prio["priority_percentile"]
+    segment_id = metrics.get("segment_id")
+    flags = metrics.get("flags") or {}
+    return [
+        rec["recommendation_id"],
+        rec["source_engine"],
+        rec["recommendation_type"],
+        target["entity_type"],
+        target["entity_id"],
+        prio["source_rank"],
+        "" if pct is None else pct,
+        priority_band(pct),
+        prio["source_basis"],
+        "" if segment_id is None else segment_id,
+        metrics.get("segment_name") or "",
+        target["entity_id"] if target["entity_type"] == "product_category" else "",
+        metrics.get("expected_benefit_brl", ""),
+        metrics.get("cost_brl", ""),
+        metrics.get("revenue_at_risk_brl", ""),
+        metrics.get("list_size", ""),
+        ";".join(sorted(k for k, v in flags.items() if v)),
+        f"decisions/{ARTIFACT_BY_ENGINE[rec['source_engine']]}",
+    ]
+
+
+def export_recommendations_csv(data_dir: Path) -> dict:
+    """Write recommendations.csv (wide) + recommendation_metrics.csv (long).
+
+    Deterministic: source order, \n line endings, no timestamps. Refuses
+    non-finite JSON constants (evidence rule). Returns row counts.
+    """
+    path = DECISIONS_DIR / OUTPUT_NAME
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} missing - run: uv run python -m nexus.prescriptive.unified"
+        )
+    records = _load(path)["recommendations"]
+
+    data_dir = Path(data_dir)
+    data_dir.mkdir(parents=True, exist_ok=True)
+
+    with (data_dir / "recommendations.csv").open(
+        "w", encoding="utf-8", newline=""
+    ) as fh:
+        writer = csv.writer(fh, lineterminator="\n")
+        writer.writerow(REC_COLUMNS)
+        for rec in records:
+            writer.writerow(_flat_row(rec))
+
+    metric_rows = 0
+    with (data_dir / "recommendation_metrics.csv").open(
+        "w", encoding="utf-8", newline=""
+    ) as fh:
+        writer = csv.writer(fh, lineterminator="\n")
+        writer.writerow(
+            [
+                "recommendation_id",
+                "metric_name",
+                "metric_class",
+                "metric_value",
+                "provenance",
+            ]
+        )
+        for rec in records:
+            for metric in classify_metrics(rec["supporting_metrics"]):
+                writer.writerow(
+                    [
+                        rec["recommendation_id"],
+                        metric["metric_name"],
+                        metric["metric_class"],
+                        metric["metric_value"],
+                        metric["provenance"],
+                    ]
+                )
+                metric_rows += 1
+
+    return {
+        "recommendation_rows": len(records),
+        "metric_rows": metric_rows,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -277,7 +483,40 @@ def _m_partition(view: str) -> list[str]:
     ]
 
 
-def _table_tmdl(t: dict) -> str:
+_M_TYPES = {
+    "string": "type text",
+    "int64": "Int64.Type",
+    "decimal": "type number",
+    "dateTime": "type datetime",
+}
+
+
+def _csv_partition(path: Path, columns: tuple) -> list[str]:
+    """CSV partition M for data/<table>.csv (Task 6.8, no database).
+
+    Csv.Document yields null for empty fields, so blank CSV cells become
+    nulls before the type transform. Encoding 65001 = UTF-8 (segment names
+    and provenance text are non-ASCII).
+    """
+    typed = ", ".join(
+        f'{{"{name}", {_M_TYPES[dtype]}}}' for name, dtype, _fmt in columns
+    )
+    return [
+        "\t\tsource =",
+        "\t\t\t\tlet",
+        (
+            f'\t\t\t\t\t\tSource = Csv.Document(File.Contents("{path.as_posix()}"),'
+            f'[Delimiter=",", Columns={len(columns)}, Encoding=65001, '
+            "QuoteStyle=QuoteStyle.Csv]),"
+        ),
+        "\t\t\t\t\t\tPromoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+        f"\t\t\t\t\t\tTyped = Table.TransformColumnTypes(Promoted, {{{typed}}})",
+        "\t\t\t\tin",
+        "\t\t\t\t\t\tTyped",
+    ]
+
+
+def _table_tmdl(t: dict, data_dir: Path) -> str:
     lines = [
         f"/// {t['summary']}",
         f"table {t['name']}",
@@ -302,7 +541,10 @@ def _table_tmdl(t: dict) -> str:
             "",
         ]
     lines += [f"\tpartition {t['name']} = m", "\t\tmode: import"]
-    lines += _m_partition(t["view"])
+    if t.get("csv"):
+        lines += _csv_partition(data_dir / f"{t['name']}.csv", t["columns"])
+    else:
+        lines += _m_partition(t["view"])
     return "\n".join(lines) + "\n"
 
 
@@ -407,6 +649,7 @@ def _visual(
     query_state: dict,
     query_extra: dict | None = None,
     title: str | None = None,
+    objects: dict | None = None,
 ) -> dict:
     query: dict = {"queryState": query_state}
     if query_extra:
@@ -418,6 +661,8 @@ def _visual(
     }
     if title:
         visual.update(_title(title))
+    if objects:
+        visual["objects"] = objects
     return {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
         "name": name,
@@ -600,6 +845,52 @@ def _table(
             "sortDefinition": _sort(_col(entity, sort_prop), sort_dir)
         },
         title=title,
+    )
+
+
+def _slicer(
+    name: str,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    tab: int,
+    entity: str,
+    column: str,
+    label: str,
+) -> dict:
+    """Single-field dropdown slicer (Task 6.8).
+
+    Role is `Values` (the only role the slicer visual accepts), the slicer
+    draws its own field header from nativeQueryRef, and mode is an explicit
+    Dropdown so Gate A's slicer sizing rules apply: h >= 48 selector floor,
+    h >= 76 with the default header shown.
+    """
+    return _visual(
+        name,
+        "slicer",
+        x,
+        y,
+        w,
+        h,
+        tab,
+        {
+            "Values": {
+                "projections": [
+                    _proj(
+                        _col(entity, column),
+                        f"{entity}.{column}",
+                        native=label,
+                        active=True,
+                    )
+                ]
+            }
+        },
+        query_extra=None,
+        title=None,
+        objects={
+            "data": [{"properties": {"mode": _lit("'Dropdown'")}}],
+        },
     )
 
 
@@ -844,6 +1135,88 @@ PAGES: list[dict] = [
             ),
         ],
     },
+    {
+        "name": "decision_center",
+        "displayName": "Decision Center",
+        "visuals": [
+            _card(
+                "dc_card_total", 24, 24, "recommendations",
+                "Recommendation Count", "Recommendations", 1000,
+            ),
+            _card(
+                "dc_card_high", 336, 24, "recommendations",
+                "High Priority Count", "High Priority", 2000,
+            ),
+            _card(
+                "dc_card_benefit", 648, 24, "recommendations",
+                "Est. Benefit (BRL)", "Est. Benefit (BRL)", 3000,
+            ),
+            _card(
+                "dc_card_evidence", 960, 24, "recommendation_metrics",
+                "Evidence Rows", "Evidence Rows", 4000,
+            ),
+            # filter row: five dropdown slicers, h=76 = Gate A full-height
+            # floor for a default-shown header (28 + 32 + 8 + 8)
+            _slicer(
+                "dc_sl_engine", 24, 144, 240, 76, 5000,
+                "recommendations", "source_engine", "Engine",
+            ),
+            _slicer(
+                "dc_sl_type", 272, 144, 240, 76, 5001,
+                "recommendations", "recommendation_type", "Action",
+            ),
+            _slicer(
+                "dc_sl_segment", 520, 144, 240, 76, 5002,
+                "recommendations", "segment_name", "Segment",
+            ),
+            _slicer(
+                "dc_sl_product", 768, 144, 240, 76, 5003,
+                "recommendations", "product_category", "Product",
+            ),
+            _slicer(
+                "dc_sl_priority", 1016, 144, 240, 76, 5004,
+                "recommendations", "priority_band", "Priority",
+            ),
+            _bar_chart(
+                "dc_bar_engine", 24, 248, 392, 200, 6000,
+                entity="recommendations", category="source_engine",
+                cat_label="Engine", y_entity="recommendations",
+                y_measure="Recommendation Count",
+                title="Recommendations by Engine", sort_by="category",
+            ),
+            _bar_chart(
+                "dc_bar_type", 440, 248, 392, 200, 6001,
+                entity="recommendations", category="recommendation_type",
+                cat_label="Action", y_entity="recommendations",
+                y_measure="Recommendation Count",
+                title="Recommendations by Action", sort_by="measure",
+            ),
+            _bar_chart(
+                "dc_bar_class", 856, 248, 400, 200, 6002,
+                entity="recommendation_metrics", category="metric_class",
+                cat_label="Metric Class", y_entity="recommendation_metrics",
+                y_measure="Evidence Rows",
+                title="Evidence Rows by Class (actual / model / estimated)",
+                sort_by="category",
+            ),
+            _table(
+                "dc_table_recs", 24, 472, 1232, 224, 7000,
+                entity="recommendations",
+                cols=[
+                    ("priority_band", "Priority"),
+                    ("source_engine", "Engine"),
+                    ("recommendation_type", "Action"),
+                    ("entity_id", "Target"),
+                    ("source_rank", "Rank"),
+                    ("expected_benefit_brl", "Est. Benefit"),
+                    ("revenue_at_risk_brl", "Rev. at Risk"),
+                ],
+                title="Recommendations (slicers filter this page)",
+                sort_prop="source_rank",
+                sort_dir="Ascending",
+            ),
+        ],
+    },
 ]
 
 
@@ -886,12 +1259,14 @@ def build_pbip(out_dir: Path) -> dict:
     _write_json(sm / ".platform", _platform("SemanticModel", "NEXUS Semantic Model"))
     _write_text(sm / "definition" / "database.tmdl", _database_tmdl())
     _write_text(sm / "definition" / "model.tmdl", _model_tmdl())
+    data_dir = out_dir / "data"
+    csv_stats = export_recommendations_csv(data_dir)
     for t in TABLES:
         _write_text(
             sm / "definition" / "tables" / f"{t['name']}.tmdl",
-            _table_tmdl(t),
+            _table_tmdl(t, data_dir),
         )
-    written += 3 + len(TABLES)
+    written += 3 + len(TABLES) + 2
 
     # --- report ---
     rp = out_dir / "nexus.Report"
@@ -942,6 +1317,7 @@ def build_pbip(out_dir: Path) -> dict:
     stats = _self_check(out_dir)
     stats["files"] = written
     stats["visuals"] = visual_count
+    stats.update(csv_stats)
     return stats
 
 
@@ -987,7 +1363,9 @@ def main() -> None:
     stats = build_pbip(args.out)
     print(
         "pbip built: {files} files, {json_files} json, {tmdl_files} tmdl, "
-        "{measures} measures, {visuals} visuals".format(**stats)
+        "{measures} measures, {visuals} visuals, "
+        "{recommendation_rows} recommendation rows, {metric_rows} metric rows"
+        .format(**stats)
     )
 
 

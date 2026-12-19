@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "dc_card_evidence",
+  "position": {
+    "x": 960,
+    "y": 24,
+    "z": 4000,
+    "height": 96,
+    "width": 296,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "recommendation_metrics"
+                    }
+                  },
+                  "Property": "Evidence Rows"
+                }
+              },
+              "queryRef": "recommendation_metrics.Evidence Rows",
+              "nativeQueryRef": "Evidence Rows",
+              "displayName": "Evidence Rows"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "matrix_cohorts",
   "position": {
     "x": 24,
@@ -13,26 +13,6 @@
     "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Columns": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "customer_retention_cohorts"
-                    }
-                  },
-                  "Property": "months_since"
-                }
-              },
-              "queryRef": "customer_retention_cohorts.months_since",
-              "nativeQueryRef": "Months Since",
-              "active": true,
-              "displayName": "Months Since"
-            }
-          ]
-        },
         "Rows": {
           "projections": [
             {
@@ -48,8 +28,27 @@
               },
               "queryRef": "customer_retention_cohorts.cohort_month",
               "nativeQueryRef": "Cohort",
-              "active": true,
-              "displayName": "Cohort"
+              "displayName": "Cohort",
+              "active": true
+            }
+          ]
+        },
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "customer_retention_cohorts"
+                    }
+                  },
+                  "Property": "months_since"
+                }
+              },
+              "queryRef": "customer_retention_cohorts.months_since",
+              "nativeQueryRef": "Months Since",
+              "displayName": "Months Since"
             }
           ]
         },
@@ -79,6 +78,7 @@
         }
       }
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -100,7 +100,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS Decision Center</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1c2430; --muted: #5b6675;
+    --line: #dfe3e8; --accent: #1f4e79;
+    --actual: #1a7f37; --actual-bg: #e6f4ea;
+    --model: #1f4e79; --model-bg: #e7f0f9;
+    --estimated: #9a5b00; --estimated-bg: #fdf1dd;
+    --band-high: #b42318; --band-high-bg: #fdecea;
+    --band-medium: #9a5b00; --band-medium-bg: #fdf1dd;
+    --band-low: #1a7f37; --band-low-bg: #e6f4ea;
+    --band-unranked: #5b6675; --band-unranked-bg: #eef0f3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
+  }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+  h1 { font-size: 22px; margin: 0; }
+  .subtitle { color: var(--muted); margin: 0; }
+  .sha { font-family: Consolas, monospace; font-size: 12px; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border-radius: 12px; font-size: 12px; font-weight: 600; border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .chip .count { font-weight: 400; color: var(--muted); }
+  .chip.actual { background: var(--actual-bg); color: var(--actual); border-color: #c8e6d0; }
+  .chip.model_prediction { background: var(--model-bg); color: var(--model); border-color: #c6d9ee; }
+  .chip.estimated_outcome { background: var(--estimated-bg); color: var(--estimated); border-color: #f0dcb8; }
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: end;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px 16px; margin: 8px 0 12px;
+  }
+  .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .filters select {
+    min-width: 160px; padding: 6px 8px; border: 1px solid var(--line);
+    border-radius: 6px; background: #fff; color: var(--ink); font-size: 13px;
+  }
+  .filters button {
+    padding: 7px 14px; border: 1px solid var(--accent); border-radius: 6px;
+    background: #fff; color: var(--accent); font-size: 13px; cursor: pointer;
+  }
+  .filters button:hover { background: var(--model-bg); }
+  .summary { color: var(--muted); margin: 0 0 8px; }
+  table.rec {
+    width: 100%; border-collapse: collapse; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  }
+  table.rec th, table.rec td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+  table.rec th {
+    background: #eef2f6; font-size: 12px; text-transform: uppercase;
+    letter-spacing: .03em; color: var(--muted); position: sticky; top: 0;
+  }
+  table.rec tbody tr { cursor: pointer; }
+  table.rec tbody tr:hover { background: #f2f7fc; }
+  table.rec tbody tr.selected { background: var(--model-bg); }
+  .band { padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .band.high { color: var(--band-high); background: var(--band-high-bg); }
+  .band.medium { color: var(--band-medium); background: var(--band-medium-bg); }
+  .band.low { color: var(--band-low); background: var(--band-low-bg); }
+  .band.unranked { color: var(--band-unranked); background: var(--band-unranked-bg); }
+  .mono { font-family: Consolas, monospace; font-size: 12px; }
+  .muted { color: var(--muted); }
+  .metric-chip {
+    display: inline-block; padding: 1px 7px; margin: 1px 3px 1px 0;
+    border-radius: 9px; font-size: 11px; border: 1px solid var(--line); white-space: nowrap;
+  }
+  .metric-chip.actual { background: var(--actual-bg); color: var(--actual); }
+  .metric-chip.model_prediction { background: var(--model-bg); color: var(--model); }
+  .metric-chip.estimated_outcome { background: var(--estimated-bg); color: var(--estimated); }
+  .note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+  #detail {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px 20px; margin: 16px 0;
+  }
+  #detail[hidden] { display: none; }
+  #detail h2 { font-size: 16px; margin: 0 0 4px; }
+  #detail h3 { font-size: 13px; margin: 14px 0 4px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  #detail ul { margin: 4px 0; padding-left: 20px; }
+  #detail li { margin: 2px 0; }
+  #detail .close { float: right; cursor: pointer; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 10px; }
+  table.metrics { border-collapse: collapse; width: 100%; }
+  table.metrics th, table.metrics td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; font-size: 13px; }
+  footer { margin-top: 24px; color: var(--muted); font-size: 12px; max-width: 1100px; }
+  footer strong { color: var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>NEXUS Decision Center</h1>
+  <p class="subtitle">Unified recommendations (retention + inventory + campaign) &mdash; human remains the decider</p>
+  <span class="sha" id="source-info" title=""></span>
+</header>
+
+<section class="legend" id="class-legend" aria-label="Metric class legend"></section>
+
+<section class="filters" aria-label="Filters">
+  <label>Engine
+    <select id="f-engine" data-key="source_engine"><option value="">All</option></select>
+  </label>
+  <label>Recommendation type
+    <select id="f-type" data-key="recommendation_type"><option value="">All</option></select>
+  </label>
+  <label>Customer segment
+    <select id="f-segment" data-key="segment_name"><option value="">All</option></select>
+  </label>
+  <label>Product category
+    <select id="f-product" data-key="product_category"><option value="">All</option></select>
+  </label>
+  <label>Priority band
+    <select id="f-priority" data-key="priority_band"><option value="">All</option></select>
+  </label>
+  <button id="f-reset" type="button">Reset</button>
+</section>
+
+<p class="summary" id="summary"></p>
+
+<table class="rec" id="rec-table">
+  <thead>
+    <tr>
+      <th>Priority</th>
+      <th>Rank</th>
+      <th>Engine</th>
+      <th>Recommended action</th>
+      <th>Target</th>
+      <th>Business impact</th>
+      <th>Supporting evidence (class-labelled)</th>
+    </tr>
+  </thead>
+  <tbody id="rec-body"></tbody>
+</table>
+<p class="note" id="table-note"></p>
+
+<div id="detail" hidden>
+  <button class="close" id="detail-close" type="button">Close</button>
+  <h2 id="detail-title"></h2>
+  <p class="muted" id="detail-sub"></p>
+  <h3>Supporting metrics (classified)</h3>
+  <div id="detail-metrics"></div>
+  <h3>Reasoning (verbatim from the source engine)</h3>
+  <p id="detail-reasoning"></p>
+  <h3>Assumptions</h3>
+  <ul id="detail-assumptions"></ul>
+  <h3>Uncertainty</h3>
+  <p id="detail-uncertainty"></p>
+  <h3>Limitations</h3>
+  <ul id="detail-limitations"></ul>
+  <h3>Priority basis</h3>
+  <p id="detail-priority-basis"></p>
+</div>
+
+<footer>
+  <p><strong>Metric classes:</strong>
+  <strong>Actual</strong> = observed in project evidence;
+  <strong>Model prediction</strong> = fitted-model output, not an outcome;
+  <strong>Estimated outcome</strong> = declared projection or formula, not a measured effect.
+  Values are display-rounded to 6 significant digits. Priority bands
+  (high &ge; 0.75, medium &ge; 0.25, low &lt; 0.25, unranked = no percentile)
+  express within-engine ordering only &mdash; not a cross-domain value comparison.
+  Sources: <span class="mono">decisions/unified_recommendations.json</span>
+  (regenerate this page's data with
+  <span class="mono">uv run python -m nexus.prescriptive.dashboard_export</span>).</p>
+</footer>
+
+<script src="recommendations_data.js"></script>
+<script src="decision_center.js"></script>
+</body>
+</html>

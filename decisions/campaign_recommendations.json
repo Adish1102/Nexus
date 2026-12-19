@@ -1,0 +1,281 @@
+{
+  "task": "6.5_marketing_campaign_decision_engine",
+  "business_problem": "which segments suit which campaign objective and how a campaign would be evaluated - strategy advice only; a human decides",
+  "inputs": {
+    "snapshot": "2018-06-01 00:00:00",
+    "label_window": {
+      "start_exclusive": "2018-06-01 00:00:00",
+      "end_inclusive": "2018-07-31 00:00:00",
+      "days": 60,
+      "note": "outcomes measured in the FUTURE window; eligibility uses pre-snapshot observables only (no circular groups)"
+    },
+    "recency_definition": "days between the last order <= snapshot and the snapshot instant (EXTRACT(EPOCH)/86400; leakage-safe by construction)",
+    "parameters": {
+      "dormancy_recency_days": 180,
+      "conversion_window_days": 60,
+      "confidence": 0.95,
+      "alpha": 0.05
+    },
+    "campaign_data_probe": {
+      "campaign_like_tables": [],
+      "campaign_like_columns": [
+        "reporting.v_monthly_csat.promoter_pct"
+      ],
+      "column_matches_note": "column matches are superficial name hits inspected manually \u2014 e.g. reporting.v_monthly_csat.promoter_pct is an NPS ratio in a satisfaction view, not campaign or assignment data",
+      "experiment_data_available": false
+    },
+    "absent_inputs": [
+      "campaign logs (no campaign table exists in any schema)",
+      "treatment/control assignment records (no experiment or assignment table exists)",
+      "send/open/click/reach data per channel (absent from the 9 CSVs and 27 tables)",
+      "campaign budgets, costs and ROI tables (no cost tables exist)",
+      "observed campaign response rates (nothing records which customer received what)"
+    ],
+    "evidence": {
+      "churn_metrics.json_sha256": "92eb2a5f8c75bb4147e9aafde0a184bc134d018293ffd9e4afd2cbf2d20de3af",
+      "clv_metrics.json_sha256": "55e7f4854b96e1caaa32656cd84fb934f244a051c021b93d84d219b2827a21e2",
+      "rfm_segments.json_sha256": "a253d5b814e356459ba19205535f8fcbc0a7932f548c69c47c3215771f3b4ad2"
+    }
+  },
+  "rules": {
+    "eligibility": "pre-snapshot observables only (RFM segment, recency) \u2014 outcomes never define a target group",
+    "outcomes": "conversion = >= 1 order in (snapshot, label_end] via Phase-4 build_labels; revenue via build_revenue_labels (same windows the models were trained on)",
+    "suitability": "descriptive baselines with Wilson 95% CIs + one association test \u2014 association-level, never a response prediction",
+    "incremental_impact": "structurally null with a stated reason until randomized assignment data exists",
+    "scope": "population strategies only \u2014 per-customer contact lists and intervention costs belong to the Task-6.2 retention engine"
+  },
+  "declared_assumptions": [
+    "segment and recency differences are DESCRIPTIVE of past behaviour \u2014 they are not evidence of how any customer would respond to a campaign (framework P3)",
+    "the observed 60-day conversion/revenue baselines are what happened without any recorded campaign \u2014 they are the comparison point a future experiment would beat, not a prediction of campaign performance",
+    "recency is measured from the last order at or before the snapshot instant (pre-snapshot observable, leakage-safe)",
+    "the A/B module's statistics assume independent observations and randomized assignment for causal reading \u2014 randomization does not exist here, so any real-data output would be association-level only"
+  ],
+  "uncertainty_statement": "conversion rates near 0.4% are rare-event estimates: Wilson intervals are wide relative to the rate, segment association strength is tiny (Cramer's V ~ 0.026), and no experiment exists to separate selection from treatment effects",
+  "limitations": [
+    "no campaign, treatment or channel data of any kind exists (verified at runtime)",
+    "incremental impact cannot be estimated: there is no control group and no assignment mechanism \u2014 the field is structurally null with a stated reason",
+    "the A/B module is fixture-validated only; it has never run on real assignment data because none exists",
+    "segment suitability describes who converted in the past, not who would respond to a campaign (framework P3 assumption)",
+    "campaign costs/budgets are not modelled here \u2014 intervention costs live in the Task-6.2 retention engine (P1)"
+  ],
+  "segment_suitability": {
+    "per_segment": [
+      {
+        "segment_id": 0,
+        "segment_name": "Recent \u00b7 Low-value",
+        "scored": 75435,
+        "conversion_n": 285,
+        "conversion_rate_60d": 0.003778087094849871,
+        "conversion_ci95": {
+          "low": 0.003364838075918987,
+          "high": 0.004241872840153779,
+          "level": 0.95,
+          "method": "wilson_score"
+        },
+        "revenue_60d_total_brl": 46260.62,
+        "revenue_per_customer_60d_brl": 0.6132514084973819,
+        "historical_revenue_brl": 12030228.219999999,
+        "interpretation": "descriptive of past behaviour only \u2014 NOT predictive of campaign response (framework P3)"
+      },
+      {
+        "segment_id": 1,
+        "segment_name": "Recent \u00b7 High-value \u00b7 Repeat-heavy",
+        "scored": 2373,
+        "conversion_n": 32,
+        "conversion_rate_60d": 0.0134850400337126,
+        "conversion_ci95": {
+          "low": 0.009568269010345923,
+          "high": 0.018974425147452338,
+          "level": 0.95,
+          "method": "wilson_score"
+        },
+        "revenue_60d_total_brl": 5818.5599999999995,
+        "revenue_per_customer_60d_brl": 2.451984829329962,
+        "historical_revenue_brl": 728444.95,
+        "interpretation": "descriptive of past behaviour only \u2014 NOT predictive of campaign response (framework P3)"
+      }
+    ],
+    "association_test": {
+      "name": "Chi-square test of independence",
+      "statistic": 51.060150419429746,
+      "pvalue": 8.95784807013673e-13,
+      "alpha": 0.05,
+      "effect_size": 0.025617038372723465,
+      "effect_size_name": "cramers_v",
+      "significant": true,
+      "interpretation": "segment and 60-day conversion are associated but the effect is tiny (Cramer's V ~ 0.03) and observational \u2014 no campaign response is implied"
+    },
+    "cross_anchors": {
+      "source": "models/rfm_segments.json validation block",
+      "per_segment_counts_equal": true,
+      "overall_conversion_n": 317,
+      "association_statistic_equal": true
+    }
+  },
+  "campaign_objectives": [
+    {
+      "objective_id": "first_to_second_purchase",
+      "objective": "move one-time buyers in the low-value segment to a second purchase (the segment's observed repeat share is 0.0)",
+      "target": "segment 0 \u2014 Recent \u00b7 Low-value (pre-snapshot RFM assignment)",
+      "eligibility_rule": "segment_id == 0 (RFM k-means on features <= snapshot)",
+      "list_size": 75435,
+      "observed_baseline": {
+        "conversion_n": 285,
+        "conversion_rate_60d": 0.003778087094849871,
+        "conversion_ci95": {
+          "low": 0.003364838075918987,
+          "high": 0.004241872840153779,
+          "level": 0.95,
+          "method": "wilson_score"
+        },
+        "revenue_60d_total_brl": 46260.62,
+        "revenue_per_customer_60d_brl": 0.6132514084973819
+      },
+      "evaluation_metrics": [
+        "conversion_rate_60d = customers with >= 1 order in (snapshot, label_end] / list size, with a Wilson 95% CI (observed baseline, no campaign recorded)",
+        "revenue_60d_total_brl = observed order revenue in the same future window (observed baseline)",
+        "revenue_per_customer_60d_brl = revenue_60d_total_brl / list size",
+        "incremental_lift_vs_control = NULL (no control group exists \u2014 structurally null with a reason, never a fabricated number)"
+      ],
+      "incremental_impact": null,
+      "incremental_impact_reason": "no control group or assignment mechanism exists \u2014 incremental impact is structurally unobservable in this dataset (ADR-034)",
+      "assumptions": [
+        "segment and recency differences are DESCRIPTIVE of past behaviour \u2014 they are not evidence of how any customer would respond to a campaign (framework P3)",
+        "the observed 60-day conversion/revenue baselines are what happened without any recorded campaign \u2014 they are the comparison point a future experiment would beat, not a prediction of campaign performance",
+        "recency is measured from the last order at or before the snapshot instant (pre-snapshot observable, leakage-safe)",
+        "the A/B module's statistics assume independent observations and randomized assignment for causal reading \u2014 randomization does not exist here, so any real-data output would be association-level only"
+      ],
+      "uncertainty": "conversion rates near 0.4% are rare-event estimates: Wilson intervals are wide relative to the rate, segment association strength is tiny (Cramer's V ~ 0.026), and no experiment exists to separate selection from treatment effects",
+      "limitations": [
+        "no campaign, treatment or channel data of any kind exists (verified at runtime)",
+        "incremental impact cannot be estimated: there is no control group and no assignment mechanism \u2014 the field is structurally null with a stated reason",
+        "the A/B module is fixture-validated only; it has never run on real assignment data because none exists",
+        "segment suitability describes who converted in the past, not who would respond to a campaign (framework P3 assumption)",
+        "campaign costs/budgets are not modelled here \u2014 intervention costs live in the Task-6.2 retention engine (P1)"
+      ],
+      "reasoning": "Target rule: segment_id == 0 (RFM k-means on features <= snapshot) -> list of 75435 scored customers; observed baseline (no campaign recorded): 285 converted in the 60-day future window = 0.377809% (Wilson 95% CI [0.336484%, 0.424187%]), observed window revenue 46260.62 BRL (0.6133 BRL/customer). Eligibility uses pre-snapshot observables only; outcomes are measured after the snapshot, so the group is never defined by its own outcome. incremental_impact = null: no control group exists \u2014 a future randomized experiment would use these baselines as the comparison."
+    },
+    {
+      "objective_id": "grow_repeat_value",
+      "objective": "increase purchase frequency among the repeat-heavy high-value segment",
+      "target": "segment 1 \u2014 Recent \u00b7 High-value \u00b7 Repeat-heavy (pre-snapshot RFM)",
+      "eligibility_rule": "segment_id == 1 (RFM k-means on features <= snapshot)",
+      "list_size": 2373,
+      "observed_baseline": {
+        "conversion_n": 32,
+        "conversion_rate_60d": 0.0134850400337126,
+        "conversion_ci95": {
+          "low": 0.009568269010345923,
+          "high": 0.018974425147452338,
+          "level": 0.95,
+          "method": "wilson_score"
+        },
+        "revenue_60d_total_brl": 5818.5599999999995,
+        "revenue_per_customer_60d_brl": 2.451984829329962
+      },
+      "evaluation_metrics": [
+        "conversion_rate_60d = customers with >= 1 order in (snapshot, label_end] / list size, with a Wilson 95% CI (observed baseline, no campaign recorded)",
+        "revenue_60d_total_brl = observed order revenue in the same future window (observed baseline)",
+        "revenue_per_customer_60d_brl = revenue_60d_total_brl / list size",
+        "incremental_lift_vs_control = NULL (no control group exists \u2014 structurally null with a reason, never a fabricated number)"
+      ],
+      "incremental_impact": null,
+      "incremental_impact_reason": "no control group or assignment mechanism exists \u2014 incremental impact is structurally unobservable in this dataset (ADR-034)",
+      "assumptions": [
+        "segment and recency differences are DESCRIPTIVE of past behaviour \u2014 they are not evidence of how any customer would respond to a campaign (framework P3)",
+        "the observed 60-day conversion/revenue baselines are what happened without any recorded campaign \u2014 they are the comparison point a future experiment would beat, not a prediction of campaign performance",
+        "recency is measured from the last order at or before the snapshot instant (pre-snapshot observable, leakage-safe)",
+        "the A/B module's statistics assume independent observations and randomized assignment for causal reading \u2014 randomization does not exist here, so any real-data output would be association-level only"
+      ],
+      "uncertainty": "conversion rates near 0.4% are rare-event estimates: Wilson intervals are wide relative to the rate, segment association strength is tiny (Cramer's V ~ 0.026), and no experiment exists to separate selection from treatment effects",
+      "limitations": [
+        "no campaign, treatment or channel data of any kind exists (verified at runtime)",
+        "incremental impact cannot be estimated: there is no control group and no assignment mechanism \u2014 the field is structurally null with a stated reason",
+        "the A/B module is fixture-validated only; it has never run on real assignment data because none exists",
+        "segment suitability describes who converted in the past, not who would respond to a campaign (framework P3 assumption)",
+        "campaign costs/budgets are not modelled here \u2014 intervention costs live in the Task-6.2 retention engine (P1)"
+      ],
+      "reasoning": "Target rule: segment_id == 1 (RFM k-means on features <= snapshot) -> list of 2373 scored customers; observed baseline (no campaign recorded): 32 converted in the 60-day future window = 1.348504% (Wilson 95% CI [0.956827%, 1.897443%]), observed window revenue 5818.56 BRL (2.4520 BRL/customer). Eligibility uses pre-snapshot observables only; outcomes are measured after the snapshot, so the group is never defined by its own outcome. incremental_impact = null: no control group exists \u2014 a future randomized experiment would use these baselines as the comparison."
+    },
+    {
+      "objective_id": "reactivate_dormant",
+      "objective": "bring back customers whose last order is older than 180 days at the snapshot",
+      "target": "all scored customers with recency > threshold",
+      "eligibility_rule": "recency_days > 180 (last order <= snapshot; pre-snapshot observable)",
+      "list_size": 38486,
+      "observed_baseline": {
+        "conversion_n": 116,
+        "conversion_rate_60d": 0.003014083043184535,
+        "conversion_ci95": {
+          "low": 0.0025138002837151647,
+          "high": 0.0036135686500596057,
+          "level": 0.95,
+          "method": "wilson_score"
+        },
+        "revenue_60d_total_brl": 16754.55,
+        "revenue_per_customer_60d_brl": 0.43534142285506416
+      },
+      "evaluation_metrics": [
+        "conversion_rate_60d = customers with >= 1 order in (snapshot, label_end] / list size, with a Wilson 95% CI (observed baseline, no campaign recorded)",
+        "revenue_60d_total_brl = observed order revenue in the same future window (observed baseline)",
+        "revenue_per_customer_60d_brl = revenue_60d_total_brl / list size",
+        "incremental_lift_vs_control = NULL (no control group exists \u2014 structurally null with a reason, never a fabricated number)"
+      ],
+      "incremental_impact": null,
+      "incremental_impact_reason": "no control group or assignment mechanism exists \u2014 incremental impact is structurally unobservable in this dataset (ADR-034)",
+      "assumptions": [
+        "segment and recency differences are DESCRIPTIVE of past behaviour \u2014 they are not evidence of how any customer would respond to a campaign (framework P3)",
+        "the observed 60-day conversion/revenue baselines are what happened without any recorded campaign \u2014 they are the comparison point a future experiment would beat, not a prediction of campaign performance",
+        "recency is measured from the last order at or before the snapshot instant (pre-snapshot observable, leakage-safe)",
+        "the A/B module's statistics assume independent observations and randomized assignment for causal reading \u2014 randomization does not exist here, so any real-data output would be association-level only"
+      ],
+      "uncertainty": "conversion rates near 0.4% are rare-event estimates: Wilson intervals are wide relative to the rate, segment association strength is tiny (Cramer's V ~ 0.026), and no experiment exists to separate selection from treatment effects",
+      "limitations": [
+        "no campaign, treatment or channel data of any kind exists (verified at runtime)",
+        "incremental impact cannot be estimated: there is no control group and no assignment mechanism \u2014 the field is structurally null with a stated reason",
+        "the A/B module is fixture-validated only; it has never run on real assignment data because none exists",
+        "segment suitability describes who converted in the past, not who would respond to a campaign (framework P3 assumption)",
+        "campaign costs/budgets are not modelled here \u2014 intervention costs live in the Task-6.2 retention engine (P1)"
+      ],
+      "dormancy_threshold_days": 180,
+      "overlaps_segments": {
+        "segment_0": 37424,
+        "segment_1": 1062
+      },
+      "reasoning": "Target rule: recency_days > 180 (last order <= snapshot; pre-snapshot observable) -> list of 38486 scored customers; observed baseline (no campaign recorded): 116 converted in the 60-day future window = 0.301408% (Wilson 95% CI [0.251380%, 0.361357%]), observed window revenue 16754.55 BRL (0.4353 BRL/customer). Eligibility uses pre-snapshot observables only; outcomes are measured after the snapshot, so the group is never defined by its own outcome. incremental_impact = null: no control group exists \u2014 a future randomized experiment would use these baselines as the comparison."
+    }
+  ],
+  "ab_testing": {
+    "status": "analysis_ready_fixture_validated",
+    "experiment_data_available": false,
+    "real_assignment_data_result": null,
+    "real_assignment_data_reason": "no campaign, treatment or assignment data exists \u2014 verified at runtime against information_schema (probe embedded under inputs)",
+    "module": {
+      "conversion": "analyze_ab_conversion(t_success, t_n, c_success, c_n)",
+      "revenue": "analyze_ab_revenue(t_revenue_array, c_revenue_array)",
+      "outputs": [
+        "group rates with Wilson 95% CIs",
+        "risk difference and relative lift",
+        "chi-square (conversion) / Welch t (revenue) test results",
+        "incremental_impact: null + reason until randomized data exists"
+      ],
+      "validated_by": "tests/unit/test_campaign.py fixture cases (hand-computed)"
+    },
+    "interpretation_rule": "any real-data output is association-level unless assignment was randomized \u2014 the module states this in every result"
+  },
+  "honesty": {
+    "causal_evidence_available": false,
+    "causal_language_scan": "passed (CAUSAL_BANNED checked on every objective reasoning at build time)",
+    "statement": "no experiment, treatment assignment or campaign log exists in this dataset \u2014 every figure here is an observed descriptive baseline or a declared parameter, never a measured campaign effect"
+  },
+  "summary": {
+    "scored_customers": 77808,
+    "objectives": 3,
+    "segments": 2,
+    "dormant_customers": 38486,
+    "overall_conversion_n": 317,
+    "overall_conversion_rate_60d": 0.00407413119473576,
+    "overall_revenue_60d_brl": 52079.17999999999,
+    "experiment_data_available": false
+  }
+}

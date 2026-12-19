@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "dc_card_benefit",
+  "position": {
+    "x": 648,
+    "y": 24,
+    "z": 3000,
+    "height": 96,
+    "width": 296,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "recommendations"
+                    }
+                  },
+                  "Property": "Est. Benefit (BRL)"
+                }
+              },
+              "queryRef": "recommendations.Est. Benefit (BRL)",
+              "nativeQueryRef": "Est. Benefit (BRL)",
+              "displayName": "Est. Benefit (BRL)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

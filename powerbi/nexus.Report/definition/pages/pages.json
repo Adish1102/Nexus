@@ -1,10 +1,11 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
   "pageOrder": [
     "executive_overview",
     "customers_retention",
     "delivery_logistics",
-    "sellers_categories"
+    "sellers_categories",
+    "decision_center"
   ],
-  "activePageName": "sellers_categories"
+  "activePageName": "executive_overview"
 }

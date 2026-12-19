@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "table_monthly",
   "position": {
     "x": 904,
@@ -112,6 +112,7 @@
         "isDefaultSort": true
       }
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -133,81 +134,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "8623f36ef9017e6498eb",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "revenue_trends"
-              }
-            },
-            "Property": "month"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "ea14e2b31cdd1c9f9d83",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "revenue_trends"
-              }
-            },
-            "Property": "n_orders"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "fab7032a58d0080265cf",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "revenue_trends"
-              }
-            },
-            "Property": "revenue"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "f3d2c316d6db6172b232",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "revenue_trends"
-              }
-            },
-            "Property": "mom_growth_pct"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "d6ee5127bd7ff97becee",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "revenue_trends"
-              }
-            },
-            "Property": "cumulative_revenue"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
+    }
   }
 }

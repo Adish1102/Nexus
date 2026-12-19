@@ -1,0 +1,99 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "dc_bar_class",
+  "position": {
+    "x": 856,
+    "y": 248,
+    "z": 6002,
+    "height": 200,
+    "width": 400,
+    "tabOrder": 6002
+  },
+  "visual": {
+    "visualType": "barChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "recommendation_metrics"
+                    }
+                  },
+                  "Property": "metric_class"
+                }
+              },
+              "queryRef": "recommendation_metrics.metric_class",
+              "nativeQueryRef": "Metric Class",
+              "displayName": "Metric Class",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "recommendation_metrics"
+                    }
+                  },
+                  "Property": "Evidence Rows"
+                }
+              },
+              "queryRef": "recommendation_metrics.Evidence Rows",
+              "nativeQueryRef": "Evidence Rows",
+              "displayName": "Evidence Rows"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "recommendation_metrics"
+                  }
+                },
+                "Property": "metric_class"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Evidence Rows by Class (actual / model / estimated)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

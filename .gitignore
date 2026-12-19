@@ -19,6 +19,11 @@ wheels/
 .installed.cfg
 *.egg
 
+# Coverage (pytest-cov, Task 7.7 — generated, never committed)
+.coverage
+.coverage.*
+htmlcov/
+
 # Virtual environments
 .venv/
 venv/
@@ -61,6 +66,8 @@ data/external/*
 # ML artifacts
 mlruns/
 mlartifacts/
+mlflow.db
+mlflow.db-*
 models/*.pkl
 models/*.joblib
 models/*.onnx
@@ -80,6 +87,11 @@ logs/*
 .pbi/
 *.abf
 unappliedChanges.json
+
+# Frontend (Task 7.8) — package-lock.json IS tracked (reproducible installs)
+node_modules/
+frontend/dist/
+*.tsbuildinfo
 
 # OS
 $RECYCLE.BIN/

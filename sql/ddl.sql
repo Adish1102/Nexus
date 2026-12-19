@@ -38,6 +38,27 @@ CREATE TABLE ops.etl_runs (
 CREATE INDEX idx_etl_runs_status ON ops.etl_runs (status, started_at DESC);
 
 -- =====================================================================
+-- API IDENTITY — Task 7.6 / ADR-038. Deliberately NOT dropped by the
+-- LAYER 0 reset above: API users are operational identity, not warehouse
+-- data, so re-applying this script preserves them (both statements are
+-- idempotent). Provision users only via the CLI:
+--   uv run python -m nexus.api.user_admin create-user <name> --role admin
+-- No grant to nexus_readonly: password hashes must stay unreadable to the
+-- Phase-8 analyst account (it has no USAGE on this schema either).
+-- =====================================================================
+CREATE SCHEMA IF NOT EXISTS auth;
+COMMENT ON SCHEMA auth IS 'API identity: users and roles for nexus.api (ADR-038); never granted to nexus_readonly';
+
+CREATE TABLE IF NOT EXISTS auth.users (
+    username      text PRIMARY KEY
+                  CHECK (username ~ '^[a-z0-9][a-z0-9_.-]{2,63}$'),
+    role          text NOT NULL CHECK (role IN ('admin', 'analyst', 'viewer')),
+    password_hash text NOT NULL,
+    created_at    timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON COLUMN auth.users.password_hash IS 'stdlib scrypt (nexus.api.core.auth.hash_password); never logged, never served over HTTP';
+
+-- =====================================================================
 -- RAW LAYER — exact CSV columns (typos preserved), typed, no cleaning
 -- =====================================================================
 

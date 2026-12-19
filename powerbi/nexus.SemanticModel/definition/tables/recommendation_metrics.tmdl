@@ -1,0 +1,48 @@
+/// Long-format supporting metrics with declared provenance class (actual / model_prediction / estimated_outcome), Task 6.8
+table recommendation_metrics
+	lineageTag: 165d5691-d52f-5500-bfc6-317197109269
+
+	measure 'Evidence Rows' = COUNTROWS('recommendation_metrics')
+		formatString: #,##0
+		lineageTag: 66b8a880-e6f0-5e22-9a27-28953d89fe64
+
+	column recommendation_id
+		dataType: string
+		lineageTag: b0f14fc6-a5f9-53e5-9bcb-641164b53a1f
+		summarizeBy: none
+		sourceColumn: recommendation_id
+
+	column metric_name
+		dataType: string
+		lineageTag: 5e9aeadb-8e93-57b2-a2c8-39f55f7f2a74
+		summarizeBy: none
+		sourceColumn: metric_name
+
+	column metric_class
+		dataType: string
+		lineageTag: 35761c4d-c3ed-5679-a8d0-ca6296275cc0
+		summarizeBy: none
+		sourceColumn: metric_class
+
+	column metric_value
+		dataType: decimal
+		formatString: 0.######
+		lineageTag: bc1b7d97-8211-561f-8511-da9d84f70744
+		summarizeBy: none
+		sourceColumn: metric_value
+
+	column provenance
+		dataType: string
+		lineageTag: 04f41a9e-2e72-54c9-be4c-b57c1eeb05dc
+		summarizeBy: none
+		sourceColumn: provenance
+
+	partition recommendation_metrics = m
+		mode: import
+		source =
+				let
+						Source = Csv.Document(File.Contents("C:/Users/Lenovo/OneDrive/Desktop/projects/DATA science project/powerbi/data/recommendation_metrics.csv"),[Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+						Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+						Typed = Table.TransformColumnTypes(Promoted, {{"recommendation_id", type text}, {"metric_name", type text}, {"metric_class", type text}, {"metric_value", type number}, {"provenance", type text}})
+				in
+						Typed

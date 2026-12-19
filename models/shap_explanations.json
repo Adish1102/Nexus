@@ -1,0 +1,1670 @@
+{
+  "task": "model_explainability",
+  "shap_version": "0.51.0",
+  "protocol": {
+    "artefacts": "explains the SAVED models/*.joblib bundles \u2014 no retraining",
+    "background": "TRAIN cohort only for linear explainers (baseline = the distribution the model was fitted on)",
+    "linear": "shap.LinearExplainer on the pipeline's final estimator over scaled features (shap refuses sklearn Pipelines; the scaler is a diagonal affine map, so attributions map 1:1 to raw feature names)",
+    "tree": "shap.TreeExplainer (exact, tree_path_dependent) for the LightGBM value model",
+    "rfm": "distance-contribution decomposition \u2014 KMeans has no output function to attribute; SHAP is refused by design",
+    "platt": "monotone 1-D map on a scalar \u2014 no per-feature output; N/A",
+    "additivity_gate": "max |sum(SHAP) + expected - model output| asserted < 1e-06 for every explained model",
+    "units": {
+      "churn/clv_propensity": "log-odds",
+      "clv_value": "BRL (raw, unclipped)",
+      "forecast": "orders/day",
+      "rfm": "share of squared distance"
+    }
+  },
+  "models": {
+    "churn": {
+      "artefact": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\churn_model.joblib",
+      "estimator": "Pipeline(StandardScaler, LogisticRegression)",
+      "model_name": "logistic_regression",
+      "explainer": "shap.LinearExplainer on the final estimator, train background",
+      "units": "log-odds of P(will_reorder)",
+      "background": {
+        "cohort": "train",
+        "n": 26666
+      },
+      "explained": {
+        "cohort": "test",
+        "n": 33847
+      },
+      "expected_value": -0.21888466429611428,
+      "additivity_max_abs_error": 2.6645352591003757e-15,
+      "global_importance": [
+        {
+          "feature": "recency_days",
+          "mean_abs_shap": 1.2698331968001504,
+          "mean_signed_shap": 1.2698331968001504,
+          "share": 0.3678247958975525
+        },
+        {
+          "feature": "tenure_days",
+          "mean_abs_shap": 0.7991255684862375,
+          "mean_signed_shap": -0.7991255684862375,
+          "share": 0.23147780343564817
+        },
+        {
+          "feature": "monetary_mean",
+          "mean_abs_shap": 0.22681258556759715,
+          "mean_signed_shap": 0.024648544844856558,
+          "share": 0.06569941091761172
+        },
+        {
+          "feature": "state_other",
+          "mean_abs_shap": 0.18693547913652334,
+          "mean_signed_shap": -0.011221222383573889,
+          "share": 0.054148454011652705
+        },
+        {
+          "feature": "monetary_total",
+          "mean_abs_shap": 0.16832062941771378,
+          "mean_signed_shap": -0.01637325735565031,
+          "share": 0.048756404634034856
+        },
+        {
+          "feature": "avg_payment_installments",
+          "mean_abs_shap": 0.14445465349036596,
+          "mean_signed_shap": -0.018459319918114718,
+          "share": 0.04184329372585138
+        },
+        {
+          "feature": "monetary_max",
+          "mean_abs_shap": 0.11686494941779163,
+          "mean_signed_shap": 0.011967009425334196,
+          "share": 0.03385155331857514
+        },
+        {
+          "feature": "n_items_total",
+          "mean_abs_shap": 0.08529913162620263,
+          "mean_signed_shap": -0.0014687594892849164,
+          "share": 0.024708076430596224
+        },
+        {
+          "feature": "state_SP",
+          "mean_abs_shap": 0.07294044328552542,
+          "mean_signed_shap": -0.011745887831578854,
+          "share": 0.02112821095855935
+        },
+        {
+          "feature": "state_RS",
+          "mean_abs_shap": 0.06732347656916444,
+          "mean_signed_shap": -0.004456533567527935,
+          "share": 0.019501178651312165
+        },
+        {
+          "feature": "state_PR",
+          "mean_abs_shap": 0.06189641688925868,
+          "mean_signed_shap": -0.010076026837185432,
+          "share": 0.017929155550864474
+        },
+        {
+          "feature": "avg_delivery_days",
+          "mean_abs_shap": 0.05984171773836613,
+          "mean_signed_shap": 0.01676813667318754,
+          "share": 0.017333983446597246
+        },
+        {
+          "feature": "state_RJ",
+          "mean_abs_shap": 0.047113692719078545,
+          "mean_signed_shap": 0.0009881560488696959,
+          "share": 0.013647134483524176
+        },
+        {
+          "feature": "share_orders_late",
+          "mean_abs_shap": 0.041409438019009405,
+          "mean_signed_shap": -0.022618476664739495,
+          "share": 0.011994818001258827
+        },
+        {
+          "feature": "share_orders_weekend",
+          "mean_abs_shap": 0.028287654262527624,
+          "mean_signed_shap": 0.0029797915995054256,
+          "share": 0.008193911359187993
+        },
+        {
+          "feature": "has_delivered_order",
+          "mean_abs_shap": 0.019279461561347952,
+          "mean_signed_shap": -0.015807454809368196,
+          "share": 0.005584563414854237
+        },
+        {
+          "feature": "state_SC",
+          "mean_abs_shap": 0.017861617742114203,
+          "mean_signed_shap": -0.005546948926504784,
+          "share": 0.005173865289511134
+        },
+        {
+          "feature": "frequency_orders",
+          "mean_abs_shap": 0.014170003800410213,
+          "mean_signed_shap": 0.0003240324518439281,
+          "share": 0.004104538114838496
+        },
+        {
+          "feature": "state_MG",
+          "mean_abs_shap": 0.01369857386260128,
+          "mean_signed_shap": -0.005904937576338398,
+          "share": 0.003967981895414145
+        },
+        {
+          "feature": "n_distinct_sellers",
+          "mean_abs_shap": 0.006500471410304196,
+          "mean_signed_shap": -0.003061966926980215,
+          "share": 0.0018829516945675845
+        },
+        {
+          "feature": "n_distinct_categories",
+          "mean_abs_shap": 0.004308147837887591,
+          "mean_signed_shap": -0.004308147837887591,
+          "share": 0.0012479147679873427
+        }
+      ],
+      "local_examples": [
+        {
+          "customer_id": "eae0a83d752b1dd32697e0e7b4221656",
+          "p_reorder": 0.98497450573237,
+          "contributions": [
+            {
+              "feature": "n_items_total",
+              "value": 15.0,
+              "shap": 3.90665496141227
+            },
+            {
+              "feature": "monetary_total",
+              "value": 2783.01,
+              "shap": 3.7877818289270326
+            },
+            {
+              "feature": "monetary_mean",
+              "value": 1391.505,
+              "shap": -2.438232246125699
+            },
+            {
+              "feature": "monetary_max",
+              "value": 1988.53,
+              "shap": -1.8631417380996251
+            },
+            {
+              "feature": "recency_days",
+              "value": 37.0,
+              "shap": 1.454622692011721
+            },
+            {
+              "feature": "tenure_days",
+              "value": 119.0,
+              "shap": -0.6725048780008578
+            },
+            {
+              "feature": "state_other",
+              "value": 1.0,
+              "shap": -0.528027859891948
+            },
+            {
+              "feature": "avg_payment_installments",
+              "value": 8.0,
+              "shap": 0.35294852185017367
+            }
+          ]
+        },
+        {
+          "customer_id": "89be58cbdd6ef318e3ed93fdb22be178",
+          "p_reorder": 0.97652941664076,
+          "contributions": [
+            {
+              "feature": "n_items_total",
+              "value": 10.0,
+              "shap": 2.494270665890842
+            },
+            {
+              "feature": "recency_days",
+              "value": 66.0,
+              "shap": 1.3174164533766912
+            },
+            {
+              "feature": "tenure_days",
+              "value": 123.0,
+              "shap": -0.6605942315009533
+            },
+            {
+              "feature": "frequency_orders",
+              "value": 2.0,
+              "shap": 0.34604558498390214
+            },
+            {
+              "feature": "monetary_total",
+              "value": 382.0,
+              "shap": 0.30260565653135585
+            },
+            {
+              "feature": "state_other",
+              "value": 0.0,
+              "shap": 0.10815028455618216
+            },
+            {
+              "feature": "avg_payment_installments",
+              "value": 4.5,
+              "shap": 0.105389438388128
+            },
+            {
+              "feature": "state_SP",
+              "value": 1.0,
+              "shap": 0.07127992698908674
+            }
+          ]
+        },
+        {
+          "customer_id": "f7ea4eef770a388bd5b225acfc546604",
+          "p_reorder": 0.97290159687724,
+          "contributions": [
+            {
+              "feature": "n_items_total",
+              "value": 14.0,
+              "shap": 3.6241781023079844
+            },
+            {
+              "feature": "recency_days",
+              "value": 99.0,
+              "shap": 1.1612852163092435
+            },
+            {
+              "feature": "tenure_days",
+              "value": 99.0,
+              "shap": -0.7320581105003804
+            },
+            {
+              "feature": "monetary_mean",
+              "value": 528.78,
+              "shap": -0.7140896227196214
+            },
+            {
+              "feature": "monetary_total",
+              "value": 528.78,
+              "shap": 0.5156635607401002
+            },
+            {
+              "feature": "monetary_max",
+              "value": 528.78,
+              "shap": -0.3662114466180054
+            },
+            {
+              "feature": "avg_payment_installments",
+              "value": 6.0,
+              "shap": 0.21148618844329042
+            },
+            {
+              "feature": "state_other",
+              "value": 0.0,
+              "shap": 0.10815028455618216
+            }
+          ]
+        },
+        {
+          "customer_id": "d3383e8df3cd44cd351aecff92e34627",
+          "p_reorder": 0.9694617133683973,
+          "contributions": [
+            {
+              "feature": "n_items_total",
+              "value": 12.0,
+              "shap": 3.059224384099413
+            },
+            {
+              "feature": "recency_days",
+              "value": 18.0,
+              "shap": 1.544516434565706
+            },
+            {
+              "feature": "tenure_days",
+              "value": 18.0,
+              "shap": -0.9732487021234465
+            },
+            {
+              "feature": "avg_payment_installments",
+              "value": 7.0,
+              "shap": 0.2822173551467321
+            },
+            {
+              "feature": "monetary_mean",
+              "value": 302.52,
+              "shap": -0.261912497944219
+            },
+            {
+              "feature": "monetary_total",
+              "value": 302.52,
+              "shap": 0.18723679002017582
+            },
+            {
+              "feature": "monetary_max",
+              "value": 302.52,
+              "shap": -0.13418853327624744
+            },
+            {
+              "feature": "state_other",
+              "value": 0.0,
+              "shap": 0.10815028455618216
+            }
+          ]
+        },
+        {
+          "customer_id": "4644f1b187e390a08b4c66fb16c91364",
+          "p_reorder": 0.9679791528705282,
+          "contributions": [
+            {
+              "feature": "n_items_total",
+              "value": 12.0,
+              "shap": 3.059224384099413
+            },
+            {
+              "feature": "monetary_total",
+              "value": 1219.32,
+              "shap": 1.5180140524440535
+            },
+            {
+              "feature": "recency_days",
+              "value": 76.0,
+              "shap": 1.2701039572956463
+            },
+            {
+              "feature": "monetary_mean",
+              "value": 609.66,
+              "shap": -0.8757270568742866
+            },
+            {
+              "feature": "tenure_days",
+              "value": 76.0,
+              "shap": -0.8005443278748312
+            },
+            {
+              "feature": "monetary_max",
+              "value": 609.66,
+              "shap": -0.44915148564868423
+            },
+            {
+              "feature": "frequency_orders",
+              "value": 2.0,
+              "shap": 0.34604558498390214
+            },
+            {
+              "feature": "state_SC",
+              "value": 1.0,
+              "shap": -0.3134136693167996
+            }
+          ]
+        }
+      ],
+      "figures": {
+        "global": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_churn_global.png",
+        "local": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_churn_local.png"
+      },
+      "performance_reference": {
+        "source": "models/churn_metrics.json",
+        "best_model": "logistic_regression",
+        "validation_avg_precision": 0.015610829623097483,
+        "test_avg_precision": 0.008610484038091764,
+        "test_base_rate_reorder": 0.005052146423612137,
+        "rare_event_note": "This is a rare-event problem: the reorder base rate is below 1% in every cohort (Olist is ~96.6% one-time buyers). Read AP against base_rate_reorder, prefer lift@K over accuracy, and treat ROC-AUC as secondary under this imbalance."
+      },
+      "limitations": [
+        "SHAP explains the MODEL's behaviour, not causal effects on customers",
+        "rare event (<1% base rate): a large log-odds contribution moves a still-small probability \u2014 read contributions against the base rate",
+        "background is the train cohort (first order <= 2017-09-30); explanations are deviations from that population's expected output"
+      ]
+    },
+    "clv_propensity": {
+      "artefact": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\clv_model.joblib [propensity_model]",
+      "estimator": "Pipeline(StandardScaler, LogisticRegression)",
+      "model_name": "logistic_regression",
+      "explainer": "shap.LinearExplainer on the final estimator, train background",
+      "units": "log-odds of P(reorder)",
+      "background": {
+        "cohort": "train",
+        "n": 26666
+      },
+      "explained": {
+        "cohort": "test",
+        "n": 33847
+      },
+      "expected_value": -0.21888466429611428,
+      "additivity_max_abs_error": 2.6645352591003757e-15,
+      "global_importance": [
+        {
+          "feature": "recency_days",
+          "mean_abs_shap": 1.2698331968001504,
+          "mean_signed_shap": 1.2698331968001504,
+          "share": 0.3678247958975525
+        },
+        {
+          "feature": "tenure_days",
+          "mean_abs_shap": 0.7991255684862375,
+          "mean_signed_shap": -0.7991255684862375,
+          "share": 0.23147780343564817
+        },
+        {
+          "feature": "monetary_mean",
+          "mean_abs_shap": 0.22681258556759715,
+          "mean_signed_shap": 0.024648544844856558,
+          "share": 0.06569941091761172
+        },
+        {
+          "feature": "state_other",
+          "mean_abs_shap": 0.18693547913652334,
+          "mean_signed_shap": -0.011221222383573889,
+          "share": 0.054148454011652705
+        },
+        {
+          "feature": "monetary_total",
+          "mean_abs_shap": 0.16832062941771378,
+          "mean_signed_shap": -0.01637325735565031,
+          "share": 0.048756404634034856
+        },
+        {
+          "feature": "avg_payment_installments",
+          "mean_abs_shap": 0.14445465349036596,
+          "mean_signed_shap": -0.018459319918114718,
+          "share": 0.04184329372585138
+        },
+        {
+          "feature": "monetary_max",
+          "mean_abs_shap": 0.11686494941779163,
+          "mean_signed_shap": 0.011967009425334196,
+          "share": 0.03385155331857514
+        },
+        {
+          "feature": "n_items_total",
+          "mean_abs_shap": 0.08529913162620263,
+          "mean_signed_shap": -0.0014687594892849164,
+          "share": 0.024708076430596224
+        },
+        {
+          "feature": "state_SP",
+          "mean_abs_shap": 0.07294044328552542,
+          "mean_signed_shap": -0.011745887831578854,
+          "share": 0.02112821095855935
+        },
+        {
+          "feature": "state_RS",
+          "mean_abs_shap": 0.06732347656916444,
+          "mean_signed_shap": -0.004456533567527935,
+          "share": 0.019501178651312165
+        },
+        {
+          "feature": "state_PR",
+          "mean_abs_shap": 0.06189641688925868,
+          "mean_signed_shap": -0.010076026837185432,
+          "share": 0.017929155550864474
+        },
+        {
+          "feature": "avg_delivery_days",
+          "mean_abs_shap": 0.05984171773836613,
+          "mean_signed_shap": 0.01676813667318754,
+          "share": 0.017333983446597246
+        },
+        {
+          "feature": "state_RJ",
+          "mean_abs_shap": 0.047113692719078545,
+          "mean_signed_shap": 0.0009881560488696959,
+          "share": 0.013647134483524176
+        },
+        {
+          "feature": "share_orders_late",
+          "mean_abs_shap": 0.041409438019009405,
+          "mean_signed_shap": -0.022618476664739495,
+          "share": 0.011994818001258827
+        },
+        {
+          "feature": "share_orders_weekend",
+          "mean_abs_shap": 0.028287654262527624,
+          "mean_signed_shap": 0.0029797915995054256,
+          "share": 0.008193911359187993
+        },
+        {
+          "feature": "has_delivered_order",
+          "mean_abs_shap": 0.019279461561347952,
+          "mean_signed_shap": -0.015807454809368196,
+          "share": 0.005584563414854237
+        },
+        {
+          "feature": "state_SC",
+          "mean_abs_shap": 0.017861617742114203,
+          "mean_signed_shap": -0.005546948926504784,
+          "share": 0.005173865289511134
+        },
+        {
+          "feature": "frequency_orders",
+          "mean_abs_shap": 0.014170003800410213,
+          "mean_signed_shap": 0.0003240324518439281,
+          "share": 0.004104538114838496
+        },
+        {
+          "feature": "state_MG",
+          "mean_abs_shap": 0.01369857386260128,
+          "mean_signed_shap": -0.005904937576338398,
+          "share": 0.003967981895414145
+        },
+        {
+          "feature": "n_distinct_sellers",
+          "mean_abs_shap": 0.006500471410304196,
+          "mean_signed_shap": -0.003061966926980215,
+          "share": 0.0018829516945675845
+        },
+        {
+          "feature": "n_distinct_categories",
+          "mean_abs_shap": 0.004308147837887591,
+          "mean_signed_shap": -0.004308147837887591,
+          "share": 0.0012479147679873427
+        }
+      ],
+      "figures": {
+        "global": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_clv_propensity_global.png"
+      },
+      "performance_reference": {
+        "source": "models/clv_metrics.json",
+        "best_model": "logistic_regression",
+        "validation_avg_precision": 0.015610829623097483,
+        "test_avg_precision": 0.008610484038091764,
+        "note": "bit-for-bit reproduction of Task 4.3 (proven in Task 4.6)"
+      },
+      "limitations": [
+        "bit-for-bit the Task 4.3 model \u2014 identical coefficients, so its explanations coincide with the churn model's",
+        "Platt calibrator is a monotone 1-D map: it rescales the LEVEL only, has no per-feature output, and is therefore not explained",
+        "SHAP explains the MODEL, not causal effects; rare event (<1%)"
+      ]
+    },
+    "clv_value": {
+      "artefact": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\clv_model.joblib [value_model]",
+      "estimator": "LGBMRegressor",
+      "model_name": "lightgbm_value",
+      "explainer": "shap.TreeExplainer (exact, no sampling)",
+      "units": "BRL of raw E[revenue | reorder] prediction (unclipped)",
+      "background": {
+        "cohort": "n/a (tree_path_dependent)",
+        "n": 0
+      },
+      "explained": {
+        "cohort": "test",
+        "n": 33847
+      },
+      "expected_value": 145.22426920906977,
+      "additivity_max_abs_error": 2.4158453015843406e-13,
+      "global_importance": [
+        {
+          "feature": "monetary_total",
+          "mean_abs_shap": 37.72205814014964,
+          "mean_signed_shap": -3.426278152756185,
+          "share": 0.32244234119926457
+        },
+        {
+          "feature": "avg_payment_installments",
+          "mean_abs_shap": 22.31187034283617,
+          "mean_signed_shap": 4.5046609439558205,
+          "share": 0.19071843013309117
+        },
+        {
+          "feature": "recency_days",
+          "mean_abs_shap": 16.565369117535475,
+          "mean_signed_shap": -16.565369117535475,
+          "share": 0.14159822301432212
+        },
+        {
+          "feature": "state_SP",
+          "mean_abs_shap": 12.238654366097423,
+          "mean_signed_shap": -0.9769209155937187,
+          "share": 0.10461413192969009
+        },
+        {
+          "feature": "tenure_days",
+          "mean_abs_shap": 7.606353881280002,
+          "mean_signed_shap": 7.606353881280002,
+          "share": 0.06501794107728151
+        },
+        {
+          "feature": "monetary_mean",
+          "mean_abs_shap": 6.886793294896268,
+          "mean_signed_shap": 1.1013305115073653,
+          "share": 0.05886724804652828
+        },
+        {
+          "feature": "monetary_max",
+          "mean_abs_shap": 6.729703852333826,
+          "mean_signed_shap": 0.6967923194206699,
+          "share": 0.05752447169404688
+        },
+        {
+          "feature": "avg_delivery_days",
+          "mean_abs_shap": 5.904650055890693,
+          "mean_signed_shap": 1.2232773232054444,
+          "share": 0.050472038956891625
+        },
+        {
+          "feature": "n_items_total",
+          "mean_abs_shap": 1.023085116298838,
+          "mean_signed_shap": 0.4819909842315081,
+          "share": 0.008745173948883864
+        },
+        {
+          "feature": "frequency_orders",
+          "mean_abs_shap": 0.0,
+          "mean_signed_shap": 0.0,
+          "share": 0.0
+        },
+        {
+          "feature": "share_orders_weekend",
+          "mean_abs_shap": 0.0,
+          "mean_signed_shap": 0.0,
+          "share": 0.0
+        },
+        {
+          "feature": "share_orders_late",
+          "mean_abs_shap": 0.0,
+          "mean_signed_shap": 0.0,
+          "share": 0.0
+        },
+        {
+          "feature": "has_delivered_order",
+          "mean_abs_shap": 0.0,
+          "mean_signed_shap": 0.0,
+          "share": 0.0
+        },
+        {
+          "feature": "n_distinct_categories",
+          "mean_abs_shap": 0.0,
+          "mean_signed_shap": 0.0,
+          "share": 0.0
+        },
+        {
+          "feature": "n_distinct_sellers",
+          "mean_abs_shap": 0.0,
+          "mean_signed_shap": 0.0,
+          "share": 0.0
+        },
+        {
+          "feature": "state_RJ",
+          "mean_abs_shap": 0.0,
+          "mean_signed_shap": 0.0,
+          "share": 0.0
+        },
+        {
+          "feature": "state_MG",
+          "mean_abs_shap": 0.0,
+          "mean_signed_shap": 0.0,
+          "share": 0.0
+        },
+        {
+          "feature": "state_RS",
+          "mean_abs_shap": 0.0,
+          "mean_signed_shap": 0.0,
+          "share": 0.0
+        },
+        {
+          "feature": "state_PR",
+          "mean_abs_shap": 0.0,
+          "mean_signed_shap": 0.0,
+          "share": 0.0
+        },
+        {
+          "feature": "state_SC",
+          "mean_abs_shap": 0.0,
+          "mean_signed_shap": 0.0,
+          "share": 0.0
+        },
+        {
+          "feature": "state_other",
+          "mean_abs_shap": 0.0,
+          "mean_signed_shap": 0.0,
+          "share": 0.0
+        }
+      ],
+      "local_examples": [
+        {
+          "customer_id": "eae0a83d752b1dd32697e0e7b4221656",
+          "combined_score_brl": 7.57295739330526,
+          "p_reorder_calibrated": 0.049391979966941,
+          "value_pred_brl": 153.32362457172167,
+          "propensity_contributions": [
+            {
+              "feature": "n_items_total",
+              "value": 15.0,
+              "shap": 3.90665496141227
+            },
+            {
+              "feature": "monetary_total",
+              "value": 2783.01,
+              "shap": 3.7877818289270326
+            },
+            {
+              "feature": "monetary_mean",
+              "value": 1391.505,
+              "shap": -2.438232246125699
+            },
+            {
+              "feature": "monetary_max",
+              "value": 1988.53,
+              "shap": -1.8631417380996251
+            },
+            {
+              "feature": "recency_days",
+              "value": 37.0,
+              "shap": 1.454622692011721
+            },
+            {
+              "feature": "tenure_days",
+              "value": 119.0,
+              "shap": -0.6725048780008578
+            },
+            {
+              "feature": "state_other",
+              "value": 1.0,
+              "shap": -0.528027859891948
+            },
+            {
+              "feature": "avg_payment_installments",
+              "value": 8.0,
+              "shap": 0.35294852185017367
+            }
+          ],
+          "value_contributions": [
+            {
+              "feature": "monetary_total",
+              "value": 2783.01,
+              "shap": 30.92180125372949
+            },
+            {
+              "feature": "avg_payment_installments",
+              "value": 8.0,
+              "shap": -27.99744291936317
+            },
+            {
+              "feature": "recency_days",
+              "value": 37.0,
+              "shap": -16.18935151432312
+            },
+            {
+              "feature": "monetary_mean",
+              "value": 1391.505,
+              "shap": 9.498572863595765
+            },
+            {
+              "feature": "tenure_days",
+              "value": 119.0,
+              "shap": 9.185035639104415
+            },
+            {
+              "feature": "monetary_max",
+              "value": 1988.53,
+              "shap": -8.714667495479903
+            },
+            {
+              "feature": "avg_delivery_days",
+              "value": 33.035000000000004,
+              "shap": 7.768794546860423
+            },
+            {
+              "feature": "state_SP",
+              "value": 0.0,
+              "shap": 6.627275105623574
+            }
+          ]
+        },
+        {
+          "customer_id": "a3dc27d87234f862d7e61a0148c77fa9",
+          "combined_score_brl": 5.926054076692352,
+          "p_reorder_calibrated": 0.029706045782509554,
+          "value_pred_brl": 199.48983180324586,
+          "propensity_contributions": [
+            {
+              "feature": "n_items_total",
+              "value": 11.0,
+              "shap": 2.7767475249951277
+            },
+            {
+              "feature": "recency_days",
+              "value": 48.0,
+              "shap": 1.4025789463225717
+            },
+            {
+              "feature": "tenure_days",
+              "value": 97.0,
+              "shap": -0.7380134337503326
+            },
+            {
+              "feature": "frequency_orders",
+              "value": 3.0,
+              "shap": 0.6991533247633942
+            },
+            {
+              "feature": "monetary_total",
+              "value": 628.63,
+              "shap": 0.6606004168188788
+            },
+            {
+              "feature": "n_distinct_sellers",
+              "value": 4.0,
+              "shap": -0.5274263438239797
+            },
+            {
+              "feature": "monetary_max",
+              "value": 457.2,
+              "shap": -0.29280828151147736
+            },
+            {
+              "feature": "n_distinct_categories",
+              "value": 2.0,
+              "shap": -0.2715416757336723
+            }
+          ],
+          "value_contributions": [
+            {
+              "feature": "monetary_total",
+              "value": 628.63,
+              "shap": 36.353689627781534
+            },
+            {
+              "feature": "avg_payment_installments",
+              "value": 1.0,
+              "shap": 30.865403925003815
+            },
+            {
+              "feature": "recency_days",
+              "value": 48.0,
+              "shap": -16.18935151432312
+            },
+            {
+              "feature": "monetary_mean",
+              "value": 209.54333333333332,
+              "shap": 11.319539272625597
+            },
+            {
+              "feature": "state_SP",
+              "value": 1.0,
+              "shap": -9.662039474954522
+            },
+            {
+              "feature": "monetary_max",
+              "value": 457.2,
+              "shap": -8.479758549346537
+            },
+            {
+              "feature": "avg_delivery_days",
+              "value": 11.063333333333333,
+              "shap": 6.992970517020898
+            },
+            {
+              "feature": "tenure_days",
+              "value": 97.0,
+              "shap": 6.065770907464115
+            }
+          ]
+        },
+        {
+          "customer_id": "64df076fb557552498049bb07ed1cd5f",
+          "combined_score_brl": 5.587642258200148,
+          "p_reorder_calibrated": 0.027072105991489973,
+          "value_pred_brl": 206.39850700778894,
+          "propensity_contributions": [
+            {
+              "feature": "n_items_total",
+              "value": 8.0,
+              "shap": 1.929316947682271
+            },
+            {
+              "feature": "recency_days",
+              "value": 21.0,
+              "shap": 1.5303226857413925
+            },
+            {
+              "feature": "tenure_days",
+              "value": 36.0,
+              "shap": -0.9196507928738763
+            },
+            {
+              "feature": "frequency_orders",
+              "value": 3.0,
+              "shap": 0.6991533247633942
+            },
+            {
+              "feature": "monetary_total",
+              "value": 554.24,
+              "shap": 0.5526199188348994
+            },
+            {
+              "feature": "n_distinct_categories",
+              "value": 2.0,
+              "shap": -0.2715416757336723
+            },
+            {
+              "feature": "state_RJ",
+              "value": 1.0,
+              "shap": 0.1931778921748071
+            },
+            {
+              "feature": "avg_payment_installments",
+              "value": 1.0,
+              "shap": -0.14216964507391766
+            }
+          ],
+          "value_contributions": [
+            {
+              "feature": "avg_payment_installments",
+              "value": 1.0,
+              "shap": 31.26255455430651
+            },
+            {
+              "feature": "monetary_total",
+              "value": 554.24,
+              "shap": 27.893484062940068
+            },
+            {
+              "feature": "recency_days",
+              "value": 21.0,
+              "shap": -16.18935151432312
+            },
+            {
+              "feature": "monetary_mean",
+              "value": 184.74666666666667,
+              "shap": 10.03515102968669
+            },
+            {
+              "feature": "avg_delivery_days",
+              "value": 9.876666666666667,
+              "shap": 8.583153776452876
+            },
+            {
+              "feature": "monetary_max",
+              "value": 238.14,
+              "shap": -8.479758549346537
+            },
+            {
+              "feature": "state_SP",
+              "value": 0.0,
+              "shap": 6.694836159376596
+            },
+            {
+              "feature": "tenure_days",
+              "value": 36.0,
+              "shap": 4.37483039672175
+            }
+          ]
+        },
+        {
+          "customer_id": "b2bd387fdc3cf05931f0f897d607dc88",
+          "combined_score_brl": 5.544049359824635,
+          "p_reorder_calibrated": 0.027791137571827003,
+          "value_pred_brl": 199.48983180324586,
+          "propensity_contributions": [
+            {
+              "feature": "n_items_total",
+              "value": 7.0,
+              "shap": 1.6468400885779853
+            },
+            {
+              "feature": "recency_days",
+              "value": 87.0,
+              "shap": 1.2180602116064971
+            },
+            {
+              "feature": "frequency_orders",
+              "value": 4.0,
+              "shap": 1.0522610645428863
+            },
+            {
+              "feature": "tenure_days",
+              "value": 93.0,
+              "shap": -0.749924080250237
+            },
+            {
+              "feature": "monetary_total",
+              "value": 638.77,
+              "shap": 0.6753190920380957
+            },
+            {
+              "feature": "n_distinct_sellers",
+              "value": 3.0,
+              "shap": -0.3510295733142875
+            },
+            {
+              "feature": "avg_payment_installments",
+              "value": 1.0,
+              "shap": -0.14216964507391766
+            },
+            {
+              "feature": "state_other",
+              "value": 0.0,
+              "shap": 0.10815028455618216
+            }
+          ],
+          "value_contributions": [
+            {
+              "feature": "monetary_total",
+              "value": 638.77,
+              "shap": 36.353689627781534
+            },
+            {
+              "feature": "avg_payment_installments",
+              "value": 1.0,
+              "shap": 30.865403925003815
+            },
+            {
+              "feature": "recency_days",
+              "value": 87.0,
+              "shap": -16.18935151432312
+            },
+            {
+              "feature": "monetary_mean",
+              "value": 159.6925,
+              "shap": 11.319539272625597
+            },
+            {
+              "feature": "tenure_days",
+              "value": 93.0,
+              "shap": 10.87597614984678
+            },
+            {
+              "feature": "state_SP",
+              "value": 1.0,
+              "shap": -10.136789310839161
+            },
+            {
+              "feature": "monetary_max",
+              "value": 187.36,
+              "shap": -8.479758549346537
+            },
+            {
+              "feature": "n_items_total",
+              "value": 7.0,
+              "shap": -3.0006621170955508
+            }
+          ]
+        },
+        {
+          "customer_id": "33176de67c05eeed870fd49f234387a0",
+          "combined_score_brl": 5.480154446494213,
+          "p_reorder_calibrated": 0.02655132794292648,
+          "value_pred_brl": 206.39850700778894,
+          "propensity_contributions": [
+            {
+              "feature": "n_items_total",
+              "value": 9.0,
+              "shap": 2.2117938067865563
+            },
+            {
+              "feature": "recency_days",
+              "value": 98.0,
+              "shap": 1.166016465917348
+            },
+            {
+              "feature": "monetary_total",
+              "value": 965.07,
+              "shap": 1.1489585125539241
+            },
+            {
+              "feature": "tenure_days",
+              "value": 98.0,
+              "shap": -0.7350357721253564
+            },
+            {
+              "feature": "monetary_mean",
+              "value": 482.535,
+              "shap": -0.6216697025603425
+            },
+            {
+              "feature": "state_RS",
+              "value": 1.0,
+              "shap": 0.593710217571535
+            },
+            {
+              "feature": "monetary_max",
+              "value": 534.32,
+              "shap": -0.37189255215991895
+            },
+            {
+              "feature": "frequency_orders",
+              "value": 2.0,
+              "shap": 0.34604558498390214
+            }
+          ],
+          "value_contributions": [
+            {
+              "feature": "avg_payment_installments",
+              "value": 1.0,
+              "shap": 31.26255455430651
+            },
+            {
+              "feature": "monetary_total",
+              "value": 965.07,
+              "shap": 29.87082274872028
+            },
+            {
+              "feature": "recency_days",
+              "value": 98.0,
+              "shap": -16.18935151432312
+            },
+            {
+              "feature": "monetary_mean",
+              "value": 482.535,
+              "shap": 10.03515102968669
+            },
+            {
+              "feature": "tenure_days",
+              "value": 98.0,
+              "shap": 9.185035639104415
+            },
+            {
+              "feature": "monetary_max",
+              "value": 534.32,
+              "shap": -8.479758549346537
+            },
+            {
+              "feature": "state_SP",
+              "value": 0.0,
+              "shap": 6.694836159376596
+            },
+            {
+              "feature": "n_items_total",
+              "value": 9.0,
+              "shap": -3.0006621170955508
+            }
+          ]
+        }
+      ],
+      "figures": {
+        "global": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_clv_value_global.png",
+        "local": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_clv_value_local.png"
+      },
+      "performance_reference": {
+        "source": "models/clv_metrics.json",
+        "best_model": "lightgbm_value",
+        "test_mae_brl": 104.15475542947873,
+        "baseline_test_mae_brl": 107.40127472238649,
+        "test_positives": 171,
+        "train_positives": 89,
+        "combined_spearman": -0.0062603411868040375,
+        "combined_top_decile_lift": 1.0601391955386148
+      },
+      "limitations": [
+        "trained on only 89 reorderers \u2014 explanations describe behaviour on thin support",
+        "test MAE edge over the mean baseline is not distinguishable (CI spans 0, Task 4.6): importance ranks features of a model whose ranking contribution is unproven",
+        "scoring clips predictions at 0 BRL; SHAP explains the raw output, so sum of contributions can imply a negative value"
+      ]
+    },
+    "forecast": {
+      "artefact": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\forecast_model.joblib",
+      "estimator": "Pipeline(StandardScaler, Ridge)",
+      "model_name": "ridge",
+      "explainer": "shap.LinearExplainer on the final estimator, train background",
+      "units": "orders/day (one-day-ahead point forecast)",
+      "background": {
+        "cohort": "train split",
+        "n": 360
+      },
+      "explained": {
+        "cohort": "test split",
+        "n": 60
+      },
+      "expected_value": 180.31310137244583,
+      "additivity_max_abs_error": 5.684341886080802e-14,
+      "global_importance": [
+        {
+          "feature": "lag_1",
+          "mean_abs_shap": 32.54350033670258,
+          "mean_signed_shap": 22.213466441303026,
+          "share": 0.30753023181362954
+        },
+        {
+          "feature": "roll_mean_7",
+          "mean_abs_shap": 21.865311820158347,
+          "mean_signed_shap": 18.024386539609054,
+          "share": 0.20662326864535172
+        },
+        {
+          "feature": "dow_5",
+          "mean_abs_shap": 11.776757805105566,
+          "mean_signed_shap": 2.447492453383797,
+          "share": 0.11128824558962763
+        },
+        {
+          "feature": "dow_0",
+          "mean_abs_shap": 9.473970650836668,
+          "mean_signed_shap": -4.440892098500626e-16,
+          "share": 0.08952732067243055
+        },
+        {
+          "feature": "lag_3",
+          "mean_abs_shap": 6.403542458337199,
+          "mean_signed_shap": 4.883536377176083,
+          "share": 0.06051232584897759
+        },
+        {
+          "feature": "lag_2",
+          "mean_abs_shap": 4.513288946263199,
+          "mean_signed_shap": 3.4053600254390983,
+          "share": 0.04264976973976142
+        },
+        {
+          "feature": "roll_mean_28",
+          "mean_abs_shap": 3.9147853871207854,
+          "mean_signed_shap": -3.9147853871207854,
+          "share": 0.03699401862571276
+        },
+        {
+          "feature": "roll_std_7",
+          "mean_abs_shap": 3.8960729444176994,
+          "mean_signed_shap": -1.9029338746644775,
+          "share": 0.03681718940381774
+        },
+        {
+          "feature": "dow_1",
+          "mean_abs_shap": 3.320020007031844,
+          "mean_signed_shap": 0.1338717744770906,
+          "share": 0.031373592632163765
+        },
+        {
+          "feature": "lag_7",
+          "mean_abs_shap": 2.3892119249586843,
+          "mean_signed_shap": 1.6513667098807348,
+          "share": 0.022577623474195715
+        },
+        {
+          "feature": "dow_3",
+          "mean_abs_shap": 1.2079757839651013,
+          "mean_signed_shap": -0.04870870096633462,
+          "share": 0.011415154148279278
+        },
+        {
+          "feature": "day_of_month",
+          "mean_abs_shap": 1.1388311304070189,
+          "mean_signed_shap": -0.00647912678130906,
+          "share": 0.010761749593840228
+        },
+        {
+          "feature": "dow_6",
+          "mean_abs_shap": 0.9687375175280246,
+          "mean_signed_shap": -0.05835768177879664,
+          "share": 0.009154395509076924
+        },
+        {
+          "feature": "lag_14",
+          "mean_abs_shap": 0.7299420008134443,
+          "mean_signed_shap": -0.6212243818231172,
+          "share": 0.006897820775213147
+        },
+        {
+          "feature": "dow_2",
+          "mean_abs_shap": 0.5365801491823007,
+          "mean_signed_shap": 0.021636296337996012,
+          "share": 0.005070586014329912
+        },
+        {
+          "feature": "lag_28",
+          "mean_abs_shap": 0.45981532966036187,
+          "mean_signed_shap": 0.34479192368378025,
+          "share": 0.004345172260478464
+        },
+        {
+          "feature": "lag_21",
+          "mean_abs_shap": 0.4349079271795708,
+          "mean_signed_shap": 0.35930130578071756,
+          "share": 0.0041098017815950245
+        },
+        {
+          "feature": "dow_4",
+          "mean_abs_shap": 0.24886541583522023,
+          "mean_signed_shap": -0.01499189252019392,
+          "share": 0.0023517334715186097
+        }
+      ],
+      "local_examples": [
+        {
+          "date": "2018-08-07",
+          "forecast_orders": 348.07419446363497,
+          "contributions": [
+            {
+              "feature": "lag_1",
+              "value": 372.0,
+              "shap": 94.31157148197832
+            },
+            {
+              "feature": "roll_mean_7",
+              "value": 306.0,
+              "shap": 47.210657325915356
+            },
+            {
+              "feature": "dow_1",
+              "value": 1.0,
+              "shap": 11.512972605029793
+            },
+            {
+              "feature": "dow_5",
+              "value": 0.0,
+              "shap": 8.206298226051553
+            },
+            {
+              "feature": "lag_3",
+              "value": 245.0,
+              "shap": 6.5325067048605865
+            },
+            {
+              "feature": "lag_2",
+              "value": 276.0,
+              "shap": 6.499964763385653
+            },
+            {
+              "feature": "dow_0",
+              "value": 0.0,
+              "shap": -5.572923912256868
+            },
+            {
+              "feature": "roll_mean_28",
+              "value": 235.96428571428572,
+              "shap": -5.530237575876226
+            }
+          ]
+        },
+        {
+          "date": "2018-08-08",
+          "forecast_orders": 344.6415532727506,
+          "contributions": [
+            {
+              "feature": "lag_1",
+              "value": 370.0,
+              "shap": 93.30461470766721
+            },
+            {
+              "feature": "roll_mean_7",
+              "value": 312.85714285714283,
+              "shap": 49.76137832684276
+            },
+            {
+              "feature": "lag_2",
+              "value": 372.0,
+              "shap": 12.715070513236478
+            },
+            {
+              "feature": "lag_3",
+              "value": 276.0,
+              "shap": 9.393593280880339
+            },
+            {
+              "feature": "dow_5",
+              "value": 0.0,
+              "shap": 8.206298226051553
+            },
+            {
+              "feature": "roll_mean_28",
+              "value": 244.39285714285714,
+              "shap": -6.210974503911729
+            },
+            {
+              "feature": "dow_0",
+              "value": 0.0,
+              "shap": -5.572923912256868
+            },
+            {
+              "feature": "lag_7",
+              "value": 311.0,
+              "shap": 4.6880082856451555
+            }
+          ]
+        },
+        {
+          "date": "2018-08-06",
+          "forecast_orders": 327.2163902118286,
+          "contributions": [
+            {
+              "feature": "lag_1",
+              "value": 276.0,
+              "shap": 45.977646315045156
+            },
+            {
+              "feature": "roll_mean_7",
+              "value": 294.0,
+              "shap": 42.746895574292374
+            },
+            {
+              "feature": "dow_0",
+              "value": 1.0,
+              "shap": 31.579902169455583
+            },
+            {
+              "feature": "lag_3",
+              "value": 314.0,
+              "shap": 12.900731664388424
+            },
+            {
+              "feature": "dow_5",
+              "value": 0.0,
+              "shap": 8.206298226051553
+            },
+            {
+              "feature": "roll_std_7",
+              "value": 26.764404221527972,
+              "shap": 5.264805840252176
+            },
+            {
+              "feature": "roll_mean_28",
+              "value": 227.96428571428572,
+              "shap": -4.884114389944223
+            },
+            {
+              "feature": "lag_2",
+              "value": 245.0,
+              "shap": 4.493003531662992
+            }
+          ]
+        }
+      ],
+      "figures": {
+        "global": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_forecast_global.png",
+        "local": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_forecast_local.png"
+      },
+      "performance_reference": {
+        "source": "models/forecast_metrics.json",
+        "best_model": "ridge",
+        "validation_mae": 26.68261712782108,
+        "test_mae": 27.81544382400557,
+        "test_mase": 0.7610333025789773,
+        "protocol": "walk-forward one-day-ahead: every method sees observed actuals through t-1, including earlier days inside val/test (same information set for all candidates)"
+      },
+      "limitations": [
+        "walk-forward one-day-ahead protocol: contributions explain day-ahead forecasts, not fixed-origin multi-step forecasts",
+        "calendar features are known in advance but demand shocks (Black Friday) are not predictable from them \u2014 see report",
+        "single series, one marketplace (2017-2018)"
+      ]
+    },
+    "rfm": {
+      "artefact": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\rfm_model.joblib",
+      "estimator": "KMeans(k=2) on StandardScaler RFM matrix",
+      "explainer": "distance-contribution decomposition \u2014 SHAP is refused for unsupervised models (no output function to attribute)",
+      "units": "share of squared Euclidean distance in standardised space",
+      "explained": {
+        "cohort": "full population at snapshot",
+        "n": 77808
+      },
+      "global_importance": [
+        {
+          "feature": "recency_days",
+          "mean_share": 0.5550582576621944
+        },
+        {
+          "feature": "log1p_monetary",
+          "mean_share": 0.4371924596394752
+        },
+        {
+          "feature": "log1p_frequency",
+          "mean_share": 0.007749282698325459
+        }
+      ],
+      "per_cluster": [
+        {
+          "cluster": 0,
+          "segment_name": "Recent \u00b7 Low-value",
+          "n": 75435,
+          "global_importance": [
+            {
+              "feature": "recency_days",
+              "mean_share": 0.5588145128695133
+            },
+            {
+              "feature": "log1p_monetary",
+              "mean_share": 0.4411854871304796
+            },
+            {
+              "feature": "log1p_frequency",
+              "mean_share": 1.3030911944828378e-28
+            }
+          ]
+        },
+        {
+          "cluster": 1,
+          "segment_name": "Recent \u00b7 High-value \u00b7 Repeat-heavy",
+          "n": 2373,
+          "global_importance": [
+            {
+              "feature": "recency_days",
+              "mean_share": 0.4356511310021874
+            },
+            {
+              "feature": "log1p_monetary",
+              "mean_share": 0.3102586084873594
+            },
+            {
+              "feature": "log1p_frequency",
+              "mean_share": 0.25409026051045397
+            }
+          ]
+        }
+      ],
+      "local_examples": [
+        {
+          "cluster": 0,
+          "segment_name": "Recent \u00b7 Low-value",
+          "customer_id": "8abea240aa98aa623bf8b33682aa689d",
+          "distance_to_centroid": 6.517158497946561e-05,
+          "raw_rfm": {
+            "recency_days": 196,
+            "frequency_orders": 1,
+            "monetary_total_brl": 106.16
+          },
+          "contributions": [
+            {
+              "feature": "recency_days",
+              "value": -0.0009125559569108007,
+              "share": 0.3730508079284545
+            },
+            {
+              "feature": "log1p_frequency",
+              "value": -0.17178744671010965,
+              "share": 4.448828391072366e-25
+            },
+            {
+              "feature": "log1p_monetary",
+              "value": -0.019503780039868458,
+              "share": 0.6269491920715455
+            }
+          ]
+        },
+        {
+          "cluster": 1,
+          "segment_name": "Recent \u00b7 High-value \u00b7 Repeat-heavy",
+          "customer_id": "c4cf9b10d2668bfabb498d93004ab4a0",
+          "distance_to_centroid": 0.14759110696014188,
+          "raw_rfm": {
+            "recency_days": 180,
+            "frequency_orders": 2,
+            "monetary_total_brl": 230.84
+          },
+          "contributions": [
+            {
+              "feature": "recency_days",
+              "value": -0.12136065416778913,
+              "share": 0.0002752099529539
+            },
+            {
+              "feature": "log1p_frequency",
+              "value": 5.076876061272485,
+              "share": 0.9993634209466158
+            },
+            {
+              "feature": "log1p_monetary",
+              "value": 0.8305047827602567,
+              "share": 0.0003613691004303066
+            }
+          ]
+        }
+      ],
+      "figures": {
+        "global": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\rfm_distance_global.png"
+      },
+      "performance_reference": {
+        "source": "models/rfm_segments.json",
+        "chosen_k": 2,
+        "overall_reorder_rate": 0.00407413119473576,
+        "segments": [
+          {
+            "segment": 0,
+            "name": "Recent \u00b7 Low-value"
+          },
+          {
+            "segment": 1,
+            "name": "Recent \u00b7 High-value \u00b7 Repeat-heavy"
+          }
+        ],
+        "frequency_degeneracy_share": 0.9695018507094386
+      },
+      "limitations": [
+        "not SHAP: shares describe GEOMETRY (distance to centroid), not an output attribution \u2014 magnitudes are not comparable to SHAP",
+        "descriptive segmentation: associations only, no causal claim",
+        "frequency dimension is degenerate (~97% single-order customers)",
+        "contributions are computed in standardised/log1p space; the value column shows the raw RFM figure for readability"
+      ]
+    }
+  },
+  "artifacts": {
+    "json_path": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\shap_explanations.json",
+    "report_path": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\model_explainability.md",
+    "figures": [
+      "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\rfm_distance_global.png",
+      "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_churn_global.png",
+      "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_churn_local.png",
+      "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_clv_propensity_global.png",
+      "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_clv_value_global.png",
+      "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_clv_value_local.png",
+      "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_forecast_global.png",
+      "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\docs\\figures\\shap_forecast_local.png"
+    ],
+    "metrics_read_only": [
+      "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\churn_metrics.json",
+      "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\clv_metrics.json",
+      "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\forecast_metrics.json",
+      "C:\\Users\\Lenovo\\OneDrive\\Desktop\\projects\\DATA science project\\models\\rfm_segments.json"
+    ],
+    "metrics_limitations_quoted": {
+      "clv": [
+        "the combined score does NOT rank test-cohort revenue above chance (Spearman ~ 0, top-decile ~ 1.06x the 10% anchor): the decomposition shows part 1 contributes a weak positive signal while part 2's ranking among test reorderers is noise \u2014 its MAE beats the baseline but predicting near-constant values cannot order customers; at a 0.41% base rate with 89 training reorderers this is the honest ceiling of the pre-registered design, not a tuning failure (the test cohort never influenced any choice)",
+        "the value model trains on 89 reorderers \u2014 thin by necessity (0.41% base rate); its test MAE carries a bootstrap CI and the paired improvement vs the mean_value baseline is reported with its own CI \u2014 if that CI spans 0 the models are statistically indistinguishable on this split",
+        "one snapshot, one label window: cohorts differ in customer vintage, not in label period, so this is cross-sectional evidence at 2018-06-01, not temporal generalisation",
+        "11,812 in-window orders belong to customers whose first order is AFTER the snapshot \u2014 new customers are unscoreable by construction and excluded from every metric here",
+        "part-1 discrimination is inherently weak at a 0.41% base rate (Task 4.3: lift@5% ~ 1.5) \u2014 the decile capture is capped by it, and no modelling choice removes that cap",
+        "24 in-window orders carry zero payment (775 all-time); revenue includes them, so one reorderer's realised value is exactly 0 BRL",
+        "CLV here is a 60-day revenue extrapolation: no lifetime extrapolation, no discounting, no margin \u2014 it is revenue, not profit",
+        "hyper-parameters are pre-registered constants; 89 training rows leave no data for tuning without leaking validation"
+      ],
+      "forecast": [
+        "single series from one marketplace (2017-2018); no cross-series generalisation evidence",
+        "walk-forward protocol assumes daily re-forecasting with observed history \u2014 fixed-origin multi-step forecasts are not evaluated",
+        "series window excludes the launch ramp and the post-2018-08-23 extraction cliff (rules re-verified on every run)",
+        "hyper-parameters are pre-registered constants \u2014 the 360-day train split leaves no data for tuning without leaking validation",
+        "classical decomposition models beyond Holt-Winters (ARIMA/SARIMA) not attempted; baselines cover their naive anchors",
+        "demand shocks (Black Friday, promotions) are visible in history but not forecastable from calendar features alone"
+      ],
+      "rfm": [
+        "descriptive segmentation: associations only, no causal claim",
+        "frequency dimension is degenerate (~97% single-order customers) \u2014 clusters are driven by recency and monetary value",
+        "history truncated at the snapshot; segments describe that population only, not later customers",
+        "scaler fitted on the full population by design (unsupervised, no held-out split); the validation outcome never enters features",
+        "validation window is 60 days (Task 4.3's horizon); long-term segment stability is not assessed",
+        "single marketplace, 2016-2018 \u2014 not current market conditions"
+      ]
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "dc_bar_engine",
+  "position": {
+    "x": 24,
+    "y": 248,
+    "z": 6000,
+    "height": 200,
+    "width": 392,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "barChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "recommendations"
+                    }
+                  },
+                  "Property": "source_engine"
+                }
+              },
+              "queryRef": "recommendations.source_engine",
+              "nativeQueryRef": "Engine",
+              "displayName": "Engine",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "recommendations"
+                    }
+                  },
+                  "Property": "Recommendation Count"
+                }
+              },
+              "queryRef": "recommendations.Recommendation Count",
+              "nativeQueryRef": "Recommendation Count",
+              "displayName": "Recommendation Count"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "recommendations"
+                  }
+                },
+                "Property": "source_engine"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Recommendations by Engine'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

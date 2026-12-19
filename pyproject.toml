@@ -10,11 +10,13 @@ dependencies = [
     "jupyter>=1.1.1",
     "lightgbm>=4.7.0",
     "matplotlib>=3.11.2",
+    "mlflow>=3.18.1",
     "numpy>=2.4.6",
     "pandas>=3.1.2",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
     "scikit-learn>=1.9.1",
     "scipy>=1.17.1",
     "shap>=0.51.0",
@@ -41,9 +43,21 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = [
+    "integration: runs against the live PostgreSQL warehouse (each test skips when unreachable)",
+]
+filterwarnings = [
+    # Task 7.7 warning hygiene: silence only these exact third-party
+    # deprecations (matched on message start + category) so any warning
+    # raised by nexus code still shows up in the summary.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated.*:starlette.exceptions.StarletteDeprecationWarning",
+    "ignore:The set_(bad|over|under) function will be deprecated.*:PendingDeprecationWarning",
+    "ignore:The ``noload`` loader strategy is deprecated.*:sqlalchemy.exc.SADeprecationWarning",
+]
 
 [dependency-groups]
 dev = [
     "pytest>=8.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.8",
 ]

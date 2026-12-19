@@ -72,4 +72,3 @@ table seller_scorecard
 						v = Source{[Schema="reporting",Item="v_seller_scorecard"]}[Data]
 				in
 						v
-

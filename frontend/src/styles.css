@@ -1,0 +1,278 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  color: #1a2332;
+  background: #f5f7fa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.9rem 1.5rem;
+  background: #10233f;
+  color: #f5f7fa;
+}
+
+.app-brand {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 1.1rem;
+}
+
+.app-tagline {
+  color: #9db2ce;
+  font-size: 0.85rem;
+}
+
+.app-nav {
+  margin-left: auto;
+}
+
+.app-nav a {
+  color: #cfe0f5;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.app-nav a.active {
+  color: #ffffff;
+  font-weight: 600;
+  border-bottom: 2px solid #4f9cf9;
+}
+
+.app-main {
+  flex: 1;
+  width: min(60rem, 100% - 3rem);
+  margin: 0 auto;
+  padding: 2rem 0;
+}
+
+.app-footer {
+  padding: 1rem 1.5rem;
+  font-size: 0.8rem;
+  color: #5b6b80;
+  background: #eef1f6;
+}
+
+.lede {
+  color: #44546a;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #dde3ec;
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+}
+
+.card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5b6b80;
+}
+
+.card p {
+  margin: 0.25rem 0;
+  font-size: 0.95rem;
+}
+
+.error {
+  color: #a4262c;
+  background: #fde7e9;
+  border: 1px solid #f3b4ba;
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+}
+
+/* Task 7.9 — executive dashboard */
+.kpi-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0.2rem 0;
+}
+
+.kpi-sub {
+  color: #5b6b80;
+  font-size: 0.82rem;
+}
+
+.chart-card {
+  grid-column: 1 / -1;
+  margin-top: 1rem;
+}
+
+.honesty {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: #5b6b80;
+}
+
+/* Task 7.10 — customer intelligence */
+.section {
+  margin-top: 1.75rem;
+}
+
+.section h2 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5b6b80;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  background: #ffffff;
+  border: 1px solid #dde3ec;
+  border-radius: 8px;
+}
+
+.table th,
+.table td {
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid #eef1f6;
+}
+
+.table th {
+  background: #f0f3f8;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #5b6b80;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.chip {
+  display: inline-block;
+  background: #eef3fb;
+  border: 1px solid #d6e2f3;
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  margin: 0 0.35rem 0.35rem 0;
+  font-size: 0.75rem;
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+}
+
+textarea {
+  width: 100%;
+  min-height: 5rem;
+  border: 1px solid #c9d3e2;
+  border-radius: 6px;
+  padding: 0.5rem;
+  font: inherit;
+}
+
+.button {
+  background: #2b6cb0;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 1.1rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:disabled {
+  background: #8aa9c7;
+  cursor: default;
+}
+
+/* Task 7.11 — decision center */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #5b6b80;
+  gap: 0.2rem;
+}
+
+.filters select {
+  min-width: 11rem;
+  border: 1px solid #c9d3e2;
+  border-radius: 6px;
+  padding: 0.35rem;
+  font: inherit;
+  background: #ffffff;
+}
+
+.band {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.band-high { background: #fdecea; color: #b42318; }
+.band-medium { background: #fdf1dd; color: #9a5b00; }
+.band-low { background: #e6f4ea; color: #1a7f37; }
+.band-unranked { background: #eef0f3; color: #5b6675; }
+
+.cls-actual { color: #1a7f37; }
+.cls-model_prediction { color: #1f4e79; }
+.cls-estimated_outcome { color: #9a5b00; }
+.cls-unclassified { color: #b42318; }
+
+.chip.cls-actual { background: #e6f4ea; border-color: #bfe3c9; }
+.chip.cls-model_prediction { background: #e7f0f9; border-color: #c8dcf1; }
+.chip.cls-estimated_outcome { background: #fdf1dd; border-color: #f3ddb4; }
+.chip.cls-unclassified { background: #fdecea; border-color: #f6c9c5; }
+
+.table tbody tr { cursor: pointer; }
+.table tbody tr:hover { background: #f6f9fd; }
+
+.detail {
+  border: 1px solid #dde3ec;
+  border-radius: 8px;
+  padding: 1rem;
+  background: #ffffff;
+}
+
+.detail h3 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5b6b80;
+  margin-bottom: 0.4rem;
+}

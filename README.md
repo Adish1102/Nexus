@@ -29,18 +29,117 @@ NEXUS transforms raw business data into actionable insights across four fundamen
 
 ## Project Phases
 
-- **Phase 0:** Project planning and environment setup *(current)*
-- **Phase 1:** Dataset understanding and EDA
-- **Phase 2:** PostgreSQL schema and ETL pipelines
-- **Phase 3:** SQL analytics and Power BI dashboards
-- **Phase 4:** Machine learning and statistical analysis
-- **Phase 5:** Explainability and model tracking
-- **Phase 6:** Prescriptive analytics and optimization
-- **Phase 7:** FastAPI backend and React frontend
+- **Phase 0:** Project planning and environment setup — **complete**
+- **Phase 1:** Dataset understanding and EDA — **complete**
+- **Phase 2:** PostgreSQL schema and ETL pipelines — **complete**
+- **Phase 3:** SQL analytics and Power BI dashboards — **complete**
+- **Phase 4:** Machine learning and statistical analysis — **complete**
+- **Phase 5:** Explainability and model tracking — **complete**
+- **Phase 6:** Prescriptive analytics and optimization — **complete**
+- **Phase 7:** FastAPI backend and React frontend *(next)*
 - **Phase 8:** RAG, Text-to-SQL and LangGraph
 - **Phase 9:** Neo4j knowledge graph
 - **Phase 10:** Testing, deployment and monitoring
 - **Phase 11:** Documentation and final demonstration
+
+## Decision Engine (Phase 6)
+
+The prescriptive layer answers *"What should the business do next?"* with
+three engines (retention contact prioritisation, inventory reorder planning,
+campaign segment→objective decisioning) merged into one ranked, fully
+explained recommendation stream (**2,076 records** — 2,000 customers,
+73 categories, 3 campaign objectives) and exposed through:
+
+- **Artefacts** — the five committed JSONs in `decisions/` (canonical,
+  deterministic, sha256-guarded evidence);
+- **API** — `uv run python -m nexus.api` → `GET /health`,
+  `GET /api/v1/summary`, `GET /api/v1/recommendations[/{id}]`, analytics,
+  models, decisions (full list at `/docs`); authentication: either a JWT
+  from `POST /api/v1/auth/login` (set `NEXUS_JWT_SECRET`, roles
+  admin/analyst/viewer — create users with
+  `uv run python -m nexus.api.user_admin create-user <name> --role admin`)
+  or the legacy `NEXUS_API_TOKEN` bearer; both unset = open local dev —
+  see [`docs/API.md`](docs/API.md) for the full endpoint/auth/error
+  reference;
+- **Decision Center** — open `dashboards/decision_center.html` directly in a
+  browser (no server needed) with filters for engine, action, segment,
+  product and priority;
+- **Power BI** — `uv run python powerbi/build_pbip.py` regenerates the
+  `decision_center` page (see `powerbi/README.md`).
+
+Regenerate everything after a full test run (the suite retrains models):
+
+```powershell
+uv run python -m nexus.prescriptive.retention
+uv run python -m nexus.prescriptive.strategy_evaluation
+uv run python -m nexus.prescriptive.inventory
+uv run python -m nexus.prescriptive.campaign
+uv run python -m nexus.prescriptive.unified
+uv run python -m nexus.prescriptive.phase6_evaluation
+uv run python powerbi/build_pbip.py
+uv run python -m nexus.prescriptive.dashboard_export
+```
+
+Key documentation: [`docs/decision_engine_architecture.md`](docs/decision_engine_architecture.md)
+(architecture, business rules, formulas, worked examples),
+[`docs/decision_framework.md`](docs/decision_framework.md) (contract and
+success criteria), [`docs/phase6_evaluation.md`](docs/phase6_evaluation.md)
+(generated S1–S9 status), and
+[`docs/interview_technical_explanation.md`](docs/interview_technical_explanation.md)
+(short technical brief).
+
+## Frontend (Phase 7)
+
+`frontend/` is a Vite + React 18 + TypeScript SPA (Q1 decision, Task 7.8):
+
+```bash
+cd frontend
+npm install        # first time (package-lock.json is tracked, node_modules is not)
+npm run dev        # http://localhost:5173 — proxies /api and /health to 127.0.0.1:8000
+npm run typecheck  # tsc --noEmit (strict)
+npm run build      # typecheck + build into frontend/dist (git-ignored)
+```
+
+With `frontend/dist` built, FastAPI serves the SPA at the same origin (Q3):
+browser navigations to `http://127.0.0.1:8000/` get the app, API clients
+keep the JSON info root, deep links fall back to `index.html`, and unknown
+`/api` paths keep their JSON 404s. Without a build the API behaves exactly
+as before (no mount).
+
+The first page is the **executive dashboard** at `/dashboard` (Task 7.9):
+headline KPIs from `GET /api/v1/dashboard/overview` plus the monthly revenue
+trend from `GET /api/v1/analytics/sales`, rendered with recharts in its own
+lazy-loaded chunk (the entry bundle stays ~183 kB). All figures come from
+the API at their declared grain — nothing is hardcoded in the page.
+
+The **customer intelligence** page at `/customers` (Task 7.10) shows the
+RFM segment evidence (with its limitations), retention cohorts pivoted to a
+per-cohort table, and a scoring form that POSTs customer ids to
+`/api/v1/predictions` (analyst role required; unknown ids reported, never
+imputed). Its id-parsing and cohort-pivot helpers are pure TypeScript,
+executed by the Python suite through node's type stripping.
+
+The **decision center** at `/decisions` (Task 7.11) is the React version of
+the Phase-6 static `dashboards/decision_center.html`: all 2,076
+recommendations streamed from `GET /api/v1/recommendations` (paged), with
+facets, priority bands, class-labelled metric chips and a detail panel that
+shows each metric's declared provenance. The honesty layer — metric classes,
+`%.6g` rounding, the band rule, impact wording — is shared with the static
+page through `frontend/src/lib/decisions.ts`, and a parity test pins its
+embedded class map against `unified.METRIC_CLASSES` so the browser can never
+silently disagree with the Python export layer.
+
+**End-to-end validation** (Task 7.12) runs against a *real* server rather than
+the in-process test client: `tests/integration/test_e2e_server.py` spawns the
+production entry point (`python -m nexus.api`) on a free port and drives it
+over HTTP. It checks liveness/readiness, content negotiation, all four nav
+routes plus a nested deep link, every asset `index.html` references, the JSON
+404s that must not be swallowed by the SPA, the 18-path OpenAPI surface, the
+absence of CORS headers in the single-origin default, that **every endpoint
+string baked into the built bundle answers**, and — in a second,
+fail-closed (JWT) server — the full `login → JWT → RBAC` flow down to the
+Phase-6 scoring anchor. ADR-039's "no JS test framework" stands: this is the
+serving contract pinned from the Python side.
 
 ## Quick Start
 
@@ -56,7 +155,23 @@ Detailed setup instructions will be expanded in later phases.
 
 ## Project Status
 
-See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the live development tracker, and [docs/ARCHITECTURE_DECISIONS.md](docs/ARCHITECTURE_DECISIONS.md) for ADRs.
+Phases 0–6 are complete (planning → EDA → warehouse → analytics/Power BI →
+ML/statistics → explainability/tracking → prescriptive decision engine);
+Phases 7–11 are planned. The test suite stands at **794 passing tests**
+(Task 7.12; ruff clean), Power BI Gate A validates with 0 errors. Backend
+coverage of `nexus.api` is **96%** (1,137 statements, 47 missed — measured
+with `uv run pytest -q --cov=nexus.api --cov-report=term-missing`; the
+remainder is defensive branches such as the DB-down paths in the health
+probes).
+
+See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the live development
+tracker (task log, pending tasks, known issues), and
+[docs/ARCHITECTURE_DECISIONS.md](docs/ARCHITECTURE_DECISIONS.md) for the ADR
+table (ADR-001…ADR-037). Phase-6 deliverables:
+[architecture](docs/decision_engine_architecture.md) ·
+[framework](docs/decision_framework.md) ·
+[evaluation](docs/phase6_evaluation.md) ·
+[interview brief](docs/interview_technical_explanation.md).
 
 ## Important Limitations
 

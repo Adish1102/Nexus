@@ -1,0 +1,140 @@
+/// Decision Center recommendations flattened from decisions/unified_recommendations.json (Task 6.8, CSV partition)
+table recommendations
+	lineageTag: 3b592a50-a243-5ef4-8e88-59490399636b
+
+	measure 'Recommendation Count' = COUNTROWS('recommendations')
+		formatString: #,##0
+		lineageTag: 7dd9abd1-d0ef-5de7-97c5-1484baa4cd19
+
+	measure 'High Priority Count' = CALCULATE([Recommendation Count], 'recommendations'[priority_band] = "high")
+		formatString: #,##0
+		lineageTag: df56d20d-c655-58c1-a984-48b820716a62
+
+	measure 'Est. Benefit (BRL)' = SUM('recommendations'[expected_benefit_brl])
+		formatString: #,##0.00
+		lineageTag: 5a9d8b1d-805f-58a3-adec-e91e189463ab
+
+	column recommendation_id
+		dataType: string
+		lineageTag: 8010a5c2-b496-5cef-912b-8d69ac479780
+		summarizeBy: none
+		sourceColumn: recommendation_id
+
+	column source_engine
+		dataType: string
+		lineageTag: 257bb940-939d-5f98-bc86-e14249e6b141
+		summarizeBy: none
+		sourceColumn: source_engine
+
+	column recommendation_type
+		dataType: string
+		lineageTag: 0ac7a735-dddb-5284-8055-bafe37772404
+		summarizeBy: none
+		sourceColumn: recommendation_type
+
+	column entity_type
+		dataType: string
+		lineageTag: 9c5b4382-94f0-5efd-a1eb-f0ed99f73f67
+		summarizeBy: none
+		sourceColumn: entity_type
+
+	column entity_id
+		dataType: string
+		lineageTag: 6e5cf63f-2711-539d-836c-d859ba87c8e1
+		summarizeBy: none
+		sourceColumn: entity_id
+
+	column source_rank
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 6f107b67-5ec9-59e8-901e-0207d1c33e0b
+		summarizeBy: none
+		sourceColumn: source_rank
+
+	column priority_percentile
+		dataType: decimal
+		formatString: 0.0000
+		lineageTag: b6bf916a-b275-5cb1-8145-dc68b65f6d4c
+		summarizeBy: none
+		sourceColumn: priority_percentile
+
+	column priority_band
+		dataType: string
+		lineageTag: 0238ea57-1465-5224-8aab-a3f93c07b8f0
+		summarizeBy: none
+		sourceColumn: priority_band
+
+	column priority_basis
+		dataType: string
+		lineageTag: 4cf4e2f6-7f2f-5b6c-b2c8-e5e9f1861bc1
+		summarizeBy: none
+		sourceColumn: priority_basis
+
+	column segment_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 860a35c0-a5f8-508b-ac98-9fb968e111d3
+		summarizeBy: none
+		sourceColumn: segment_id
+
+	column segment_name
+		dataType: string
+		lineageTag: a13b68f4-373c-5a2c-b86e-5fda43571514
+		summarizeBy: none
+		sourceColumn: segment_name
+
+	column product_category
+		dataType: string
+		lineageTag: a18830c9-2a47-59e3-9705-e6594a81ee6a
+		summarizeBy: none
+		sourceColumn: product_category
+
+	column expected_benefit_brl
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 63cec165-047a-5042-a747-63f8068c3082
+		summarizeBy: none
+		sourceColumn: expected_benefit_brl
+
+	column cost_brl
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 1f657678-8362-5ddd-b31f-a8cefe153b14
+		summarizeBy: none
+		sourceColumn: cost_brl
+
+	column revenue_at_risk_brl
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: a0660b26-14f5-5e40-852c-1d546315b5ed
+		summarizeBy: none
+		sourceColumn: revenue_at_risk_brl
+
+	column list_size
+		dataType: int64
+		formatString: #,##0
+		lineageTag: cae48ff7-df64-565f-aef9-8a006629e3f2
+		summarizeBy: none
+		sourceColumn: list_size
+
+	column flags
+		dataType: string
+		lineageTag: 669247ca-2778-58e4-9419-64cd597a8207
+		summarizeBy: none
+		sourceColumn: flags
+
+	column source_artefact
+		dataType: string
+		lineageTag: 647f1291-ee8d-575a-85a8-a508fcdde7d3
+		summarizeBy: none
+		sourceColumn: source_artefact
+
+	partition recommendations = m
+		mode: import
+		source =
+				let
+						Source = Csv.Document(File.Contents("C:/Users/Lenovo/OneDrive/Desktop/projects/DATA science project/powerbi/data/recommendations.csv"),[Delimiter=",", Columns=18, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+						Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+						Typed = Table.TransformColumnTypes(Promoted, {{"recommendation_id", type text}, {"source_engine", type text}, {"recommendation_type", type text}, {"entity_type", type text}, {"entity_id", type text}, {"source_rank", Int64.Type}, {"priority_percentile", type number}, {"priority_band", type text}, {"priority_basis", type text}, {"segment_id", Int64.Type}, {"segment_name", type text}, {"product_category", type text}, {"expected_benefit_brl", type number}, {"cost_brl", type number}, {"revenue_at_risk_brl", type number}, {"list_size", Int64.Type}, {"flags", type text}, {"source_artefact", type text}})
+				in
+						Typed
