@@ -6,9 +6,11 @@ import NotFoundPage from "./pages/NotFoundPage";
 // Task 7.9/7.10/7.11: the chart-heavy pages load on demand so the home route
 // keeps the 7.8 payload (and the build stays under the 500 kB chunk
 // warning) instead of shipping every library up front.
+// Task 8.7: the ask page joins the same route-level split.
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const CustomersPage = lazy(() => import("./pages/CustomersPage"));
 const DecisionCenterPage = lazy(() => import("./pages/DecisionCenterPage"));
+const AskPage = lazy(() => import("./pages/AskPage"));
 
 /**
  * Application shell (Task 7.8, extended by 7.9): layout + router only.
@@ -28,6 +30,7 @@ export default function App() {
           <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink to="/customers">Customers</NavLink>
           <NavLink to="/decisions">Decisions</NavLink>
+          <NavLink to="/ask">Ask</NavLink>
         </nav>
       </header>
       <main className="app-main">
@@ -54,6 +57,14 @@ export default function App() {
             element={
               <Suspense fallback={<p>Loading decisions…</p>}>
                 <DecisionCenterPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/ask"
+            element={
+              <Suspense fallback={<p>Loading ask…</p>}>
+                <AskPage />
               </Suspense>
             }
           />

@@ -1,6 +1,6 @@
 # NEXUS — API Reference
 
-> Backend contract for the NEXUS Decision Intelligence Platform (Tasks 6.7–7.7).
+> Backend contract for the NEXUS Decision Intelligence Platform (Tasks 6.7–7.7 and 8.6).
 > The machine-readable contract is the OpenAPI schema at `GET /openapi.json`
 > (interactive docs at `/docs`); it is pinned by
 > `tests/unit/test_api_openapi.py`, so this document and the schema cannot
@@ -76,15 +76,18 @@ characters.
 | POST | `/api/v1/predictions` | **analyst+** | score 1–500 customer ids (churn, CLV, decile) |
 | GET | `/api/v1/decisions` | viewer+ | catalogue of the five Phase-6 artefacts |
 | GET | `/api/v1/decisions/{engine}` | viewer+ | one artefact's provenance + payload |
+| POST | `/api/v1/ai/ask` | **analyst+** | run the ask pipeline: RAG retrieval, guarded SQL, offline answer |
+| GET | `/api/v1/ai/schema` | viewer+ | readable warehouse schema catalog (privilege-derived) |
 
 Query parameters, request bodies and response models are defined exactly in
 the OpenAPI schema; numeric bounds (e.g. `limit ≤ 1000`, `customer_ids`
-1–500) are enforced by FastAPI and answer 422.
+1–500, `question` ≤ 4000 chars) are enforced by FastAPI and answer 422.
 
 ## Error semantics
 
-Every protected operation documents `401`; `POST /predictions` additionally
-documents `403`; the three lookup endpoints document `404`; every operation
+Every protected operation documents `401`; `POST /predictions` and
+`POST /ai/ask` additionally document `403`; the three lookup endpoints
+document `404`; every operation
 documents `500` (generic body) and — except `/health` and `/auth/me` — the
 dependency-failure codes its handlers can raise:
 
@@ -99,6 +102,14 @@ dependency-failure codes its handlers can raise:
 
 Load-failure mapping is deliberate: missing artefact → 503 (regenerate with
 the Phase-6 CLIs), corrupt artefact → 500, unknown id → 404.
+
+`POST /ai/ask` answers `200` with the **ask state** (question, route,
+evidence, result, `error`, answer, `provider`/`model`) — an offline
+never-generated answer always discloses `provider: "offline"`. Failures
+keep the same state body and only change the status: `400` for a statement
+the guardrails or the database rejected (`sql failed:`), `503` for an
+unavailable knowledge base or provider (`retrieval failed:` /
+`synthesis failed:`).
 
 ## Verification
 

@@ -5,7 +5,7 @@
     "sources": {
       "retention": {
         "file": "retention_recommendations.json",
-        "sha256": "76bbf667107e330fc595a3a195c43964de3f30d8e3b9a0beabb87c085094f957",
+        "sha256": "f288e7f9f076e795533e2fadcb4ec724343cbb51cf914cb8d766734d9bf63586",
         "records_used": 2000
       },
       "inventory": {
@@ -15,7 +15,7 @@
       },
       "campaign": {
         "file": "campaign_recommendations.json",
-        "sha256": "6cfee7ff4fc607782dc1e1cc7c0c74163729ba3634735cc1338ae415fa29e7a3",
+        "sha256": "b89a0dab748dbc359994db046f834bb46cccf744a0c89f00b6453b7e785a5aaa",
         "records_used": 3
       }
     },
@@ -589,7 +589,7 @@
       },
       "supporting_metrics": {
         "priority_score": 81.13370577281191,
-        "churn_risk": 0.9959545090157967,
+        "churn_risk": 0.9959545090157969,
         "revenue_at_risk_brl": 1653.98,
         "cost_brl": 82.69900000000001,
         "expected_benefit_brl": 165.39800000000002,
@@ -3193,7 +3193,7 @@
       },
       "supporting_metrics": {
         "priority_score": 79.59553072625698,
-        "churn_risk": 0.9991780771865496,
+        "churn_risk": 0.9991780771865495,
         "revenue_at_risk_brl": 1730.87,
         "cost_brl": 1.0,
         "expected_benefit_brl": 173.087,
@@ -4075,7 +4075,7 @@
       },
       "supporting_metrics": {
         "priority_score": 79.45102420856611,
-        "churn_risk": 0.9988158560495357,
+        "churn_risk": 0.9988158560495356,
         "revenue_at_risk_brl": 1550.68,
         "cost_brl": 1.0,
         "expected_benefit_brl": 155.068,
@@ -4475,7 +4475,7 @@
       },
       "supporting_metrics": {
         "priority_score": 79.38547486033521,
-        "churn_risk": 0.9988710342385025,
+        "churn_risk": 0.9988710342385024,
         "revenue_at_risk_brl": 1391.13,
         "cost_brl": 1.0,
         "expected_benefit_brl": 139.11300000000003,
@@ -8603,7 +8603,7 @@
       },
       "supporting_metrics": {
         "priority_score": 78.44841713221602,
-        "churn_risk": 0.9982262434716727,
+        "churn_risk": 0.9982262434716725,
         "revenue_at_risk_brl": 910.1,
         "cost_brl": 1.0,
         "expected_benefit_brl": 91.01,
@@ -16257,7 +16257,7 @@
       },
       "supporting_metrics": {
         "priority_score": 76.04543761638733,
-        "churn_risk": 0.9976842829089997,
+        "churn_risk": 0.9976842829089996,
         "revenue_at_risk_brl": 908.67,
         "cost_brl": 1.0,
         "expected_benefit_brl": 90.867,
@@ -16657,7 +16657,7 @@
       },
       "supporting_metrics": {
         "priority_score": 75.91135940409683,
-        "churn_risk": 0.9980315594752458,
+        "churn_risk": 0.9980315594752457,
         "revenue_at_risk_brl": 450.89,
         "cost_brl": 1.0,
         "expected_benefit_brl": 45.089,
@@ -19141,7 +19141,7 @@
       },
       "supporting_metrics": {
         "priority_score": 75.08081936685288,
-        "churn_risk": 0.9979736061205685,
+        "churn_risk": 0.9979736061205684,
         "revenue_at_risk_brl": 396.66,
         "cost_brl": 1.0,
         "expected_benefit_brl": 39.666000000000004,
@@ -20503,7 +20503,7 @@
       },
       "supporting_metrics": {
         "priority_score": 74.59143389199255,
-        "churn_risk": 0.9974420789512076,
+        "churn_risk": 0.9974420789512075,
         "revenue_at_risk_brl": 1070.74,
         "cost_brl": 1.0,
         "expected_benefit_brl": 107.07400000000001,
@@ -20945,7 +20945,7 @@
       },
       "supporting_metrics": {
         "priority_score": 74.44283054003724,
-        "churn_risk": 0.9979949697796218,
+        "churn_risk": 0.9979949697796219,
         "revenue_at_risk_brl": 349.53,
         "cost_brl": 1.0,
         "expected_benefit_brl": 34.952999999999996,
@@ -22949,7 +22949,7 @@
       },
       "supporting_metrics": {
         "priority_score": 73.72513966480447,
-        "churn_risk": 0.9980239948386911,
+        "churn_risk": 0.998023994838691,
         "revenue_at_risk_brl": 318.13,
         "cost_brl": 1.0,
         "expected_benefit_brl": 31.813000000000002,
@@ -23149,7 +23149,7 @@
       },
       "supporting_metrics": {
         "priority_score": 73.65437616387337,
-        "churn_risk": 0.9984394242474255,
+        "churn_risk": 0.9984394242474254,
         "revenue_at_risk_brl": 286.77,
         "cost_brl": 1.0,
         "expected_benefit_brl": 28.677,
@@ -26475,7 +26475,7 @@
       },
       "supporting_metrics": {
         "priority_score": 72.88230912476723,
-        "churn_risk": 0.9971994211531726,
+        "churn_risk": 0.9971994211531725,
         "revenue_at_risk_brl": 811.51,
         "cost_brl": 1.0,
         "expected_benefit_brl": 81.15100000000001,
@@ -26835,7 +26835,7 @@
       },
       "supporting_metrics": {
         "priority_score": 72.80148975791434,
-        "churn_risk": 0.997701944240522,
+        "churn_risk": 0.9977019442405219,
         "revenue_at_risk_brl": 346.09,
         "cost_brl": 1.0,
         "expected_benefit_brl": 34.609,
@@ -32925,7 +32925,7 @@
       },
       "supporting_metrics": {
         "priority_score": 71.26927374301675,
-        "churn_risk": 0.9964284276195611,
+        "churn_risk": 0.996428427619561,
         "revenue_at_risk_brl": 150.76,
         "cost_brl": 7.538,
         "expected_benefit_brl": 15.076,
@@ -37493,7 +37493,7 @@
       },
       "supporting_metrics": {
         "priority_score": 70.2584729981378,
-        "churn_risk": 0.9926362940379555,
+        "churn_risk": 0.9926362940379556,
         "revenue_at_risk_brl": 1225.08,
         "cost_brl": 61.254,
         "expected_benefit_brl": 122.508,
@@ -38897,7 +38897,7 @@
       },
       "supporting_metrics": {
         "priority_score": 69.95083798882682,
-        "churn_risk": 0.9871304708840934,
+        "churn_risk": 0.9871304708840936,
         "revenue_at_risk_brl": 1999.6799999999998,
         "cost_brl": 99.984,
         "expected_benefit_brl": 199.968,
@@ -40459,7 +40459,7 @@
       },
       "supporting_metrics": {
         "priority_score": 69.67970204841714,
-        "churn_risk": 0.993133419920346,
+        "churn_risk": 0.9931334199203461,
         "revenue_at_risk_brl": 762.14,
         "cost_brl": 46.17,
         "expected_benefit_brl": 76.214,
@@ -44627,7 +44627,7 @@
       },
       "supporting_metrics": {
         "priority_score": 68.91098696461825,
-        "churn_risk": 0.9970716926829635,
+        "churn_risk": 0.9970716926829634,
         "revenue_at_risk_brl": 340.07,
         "cost_brl": 1.0,
         "expected_benefit_brl": 34.007,
@@ -44987,7 +44987,7 @@
       },
       "supporting_metrics": {
         "priority_score": 68.85661080074487,
-        "churn_risk": 0.950608020033059,
+        "churn_risk": 0.9506080200330594,
         "revenue_at_risk_brl": 794.48,
         "cost_brl": 5.0,
         "expected_benefit_brl": 79.44800000000001,
@@ -47671,7 +47671,7 @@
       },
       "supporting_metrics": {
         "priority_score": 68.43500931098696,
-        "churn_risk": 0.9911031516584825,
+        "churn_risk": 0.9911031516584824,
         "revenue_at_risk_brl": 579.11,
         "cost_brl": 28.9555,
         "expected_benefit_brl": 57.911,
@@ -48353,7 +48353,7 @@
       },
       "supporting_metrics": {
         "priority_score": 68.30242085661081,
-        "churn_risk": 0.9873856241187314,
+        "churn_risk": 0.9873856241187315,
         "revenue_at_risk_brl": 599.56,
         "cost_brl": 44.306,
         "expected_benefit_brl": 59.955999999999996,
@@ -48673,7 +48673,7 @@
       },
       "supporting_metrics": {
         "priority_score": 68.26666666666667,
-        "churn_risk": 0.9807121363387478,
+        "churn_risk": 0.9807121363387479,
         "revenue_at_risk_brl": 615.33,
         "cost_brl": 30.766500000000004,
         "expected_benefit_brl": 61.53300000000001,
@@ -49355,7 +49355,7 @@
       },
       "supporting_metrics": {
         "priority_score": 68.16983240223465,
-        "churn_risk": 0.9972291741568505,
+        "churn_risk": 0.9972291741568506,
         "revenue_at_risk_brl": 283.0,
         "cost_brl": 1.0,
         "expected_benefit_brl": 28.3,
@@ -50597,7 +50597,7 @@
       },
       "supporting_metrics": {
         "priority_score": 67.92998137802607,
-        "churn_risk": 0.97292789400851,
+        "churn_risk": 0.9729278940085101,
         "revenue_at_risk_brl": 554.24,
         "cost_brl": 18.474666666666668,
         "expected_benefit_brl": 55.42400000000001,
@@ -51599,7 +51599,7 @@
       },
       "supporting_metrics": {
         "priority_score": 67.72588454376164,
-        "churn_risk": 0.9700898384486595,
+        "churn_risk": 0.9700898384486594,
         "revenue_at_risk_brl": 529.67,
         "cost_brl": 19.766750000000002,
         "expected_benefit_brl": 52.967,
@@ -52359,7 +52359,7 @@
       },
       "supporting_metrics": {
         "priority_score": 67.58957169459963,
-        "churn_risk": 0.9949245017132108,
+        "churn_risk": 0.9949245017132107,
         "revenue_at_risk_brl": 276.57,
         "cost_brl": 13.8285,
         "expected_benefit_brl": 27.657,
@@ -54443,7 +54443,7 @@
       },
       "supporting_metrics": {
         "priority_score": 67.24767225325886,
-        "churn_risk": 0.9702939542174904,
+        "churn_risk": 0.9702939542174905,
         "revenue_at_risk_brl": 457.2,
         "cost_brl": 20.954333333333334,
         "expected_benefit_brl": 45.72,
@@ -54845,7 +54845,7 @@
       },
       "supporting_metrics": {
         "priority_score": 67.20670391061454,
-        "churn_risk": 0.997210497212515,
+        "churn_risk": 0.9972104972125149,
         "revenue_at_risk_brl": 259.03,
         "cost_brl": 1.0,
         "expected_benefit_brl": 25.903,
@@ -55485,7 +55485,7 @@
       },
       "supporting_metrics": {
         "priority_score": 67.12029795158287,
-        "churn_risk": 0.9967652607958601,
+        "churn_risk": 0.99676526079586,
         "revenue_at_risk_brl": 339.79,
         "cost_brl": 1.0,
         "expected_benefit_brl": 33.979000000000006,
@@ -55967,7 +55967,7 @@
       },
       "supporting_metrics": {
         "priority_score": 67.00856610800744,
-        "churn_risk": 0.9967623294922068,
+        "churn_risk": 0.9967623294922067,
         "revenue_at_risk_brl": 335.32,
         "cost_brl": 1.0,
         "expected_benefit_brl": 33.532000000000004,
@@ -59533,7 +59533,7 @@
       },
       "supporting_metrics": {
         "priority_score": 66.33445065176909,
-        "churn_risk": 0.9795981853280092,
+        "churn_risk": 0.9795981853280094,
         "revenue_at_risk_brl": 377.28,
         "cost_brl": 5.0,
         "expected_benefit_brl": 37.728,
@@ -60655,7 +60655,7 @@
       },
       "supporting_metrics": {
         "priority_score": 66.16387337057728,
-        "churn_risk": 0.9776504527335053,
+        "churn_risk": 0.9776504527335054,
         "revenue_at_risk_brl": 364.89,
         "cost_brl": 36.3975,
         "expected_benefit_brl": 36.489,
@@ -61535,7 +61535,7 @@
       },
       "supporting_metrics": {
         "priority_score": 66.00521415270019,
-        "churn_risk": 0.996791747401917,
+        "churn_risk": 0.9967917474019169,
         "revenue_at_risk_brl": 290.37,
         "cost_brl": 1.0,
         "expected_benefit_brl": 29.037000000000003,
@@ -62939,7 +62939,7 @@
       },
       "supporting_metrics": {
         "priority_score": 65.76163873370578,
-        "churn_risk": 0.9965428482181734,
+        "churn_risk": 0.9965428482181733,
         "revenue_at_risk_brl": 370.33,
         "cost_brl": 1.0,
         "expected_benefit_brl": 37.033,
@@ -62979,7 +62979,7 @@
       },
       "supporting_metrics": {
         "priority_score": 65.75791433891993,
-        "churn_risk": 0.9968351096834285,
+        "churn_risk": 0.9968351096834284,
         "revenue_at_risk_brl": 275.21,
         "cost_brl": 1.0,
         "expected_benefit_brl": 27.521,
@@ -63499,7 +63499,7 @@
       },
       "supporting_metrics": {
         "priority_score": 65.68119180633147,
-        "churn_risk": 0.9979476297246451,
+        "churn_risk": 0.997947629724645,
         "revenue_at_risk_brl": 181.17,
         "cost_brl": 1.0,
         "expected_benefit_brl": 18.117,
@@ -65503,7 +65503,7 @@
       },
       "supporting_metrics": {
         "priority_score": 65.35791433891993,
-        "churn_risk": 0.99744694955444,
+        "churn_risk": 0.9974469495544399,
         "revenue_at_risk_brl": 209.49,
         "cost_brl": 1.0,
         "expected_benefit_brl": 20.949,
@@ -65823,7 +65823,7 @@
       },
       "supporting_metrics": {
         "priority_score": 65.30986964618249,
-        "churn_risk": 0.9967420957341665,
+        "churn_risk": 0.9967420957341664,
         "revenue_at_risk_brl": 279.7,
         "cost_brl": 1.0,
         "expected_benefit_brl": 27.97,
@@ -66265,7 +66265,7 @@
       },
       "supporting_metrics": {
         "priority_score": 65.25810055865921,
-        "churn_risk": 0.9925049699827228,
+        "churn_risk": 0.9925049699827226,
         "revenue_at_risk_brl": 304.82,
         "cost_brl": 15.241,
         "expected_benefit_brl": 30.482,
@@ -67747,7 +67747,7 @@
       },
       "supporting_metrics": {
         "priority_score": 65.01378026070763,
-        "churn_risk": 0.9966113775986162,
+        "churn_risk": 0.9966113775986161,
         "revenue_at_risk_brl": 310.5,
         "cost_brl": 1.0,
         "expected_benefit_brl": 31.05,
@@ -67907,7 +67907,7 @@
       },
       "supporting_metrics": {
         "priority_score": 64.97988826815642,
-        "churn_risk": 0.9962347340885128,
+        "churn_risk": 0.9962347340885127,
         "revenue_at_risk_brl": 819.47,
         "cost_brl": 1.0,
         "expected_benefit_brl": 81.947,
@@ -68307,7 +68307,7 @@
       },
       "supporting_metrics": {
         "priority_score": 64.89944134078212,
-        "churn_risk": 0.9965651552725845,
+        "churn_risk": 0.9965651552725844,
         "revenue_at_risk_brl": 319.88,
         "cost_brl": 1.0,
         "expected_benefit_brl": 31.988,
@@ -68709,7 +68709,7 @@
       },
       "supporting_metrics": {
         "priority_score": 64.85959031657356,
-        "churn_risk": 0.981208816864843,
+        "churn_risk": 0.9812088168648431,
         "revenue_at_risk_brl": 312.74,
         "cost_brl": 27.14,
         "expected_benefit_brl": 31.274,
@@ -70071,7 +70071,7 @@
       },
       "supporting_metrics": {
         "priority_score": 64.59143389199255,
-        "churn_risk": 0.996626156445071,
+        "churn_risk": 0.9966261564450709,
         "revenue_at_risk_brl": 288.46,
         "cost_brl": 1.0,
         "expected_benefit_brl": 28.846,
@@ -74479,7 +74479,7 @@
       },
       "supporting_metrics": {
         "priority_score": 63.95344506517691,
-        "churn_risk": 0.9974499539196657,
+        "churn_risk": 0.9974499539196656,
         "revenue_at_risk_brl": 195.89,
         "cost_brl": 1.0,
         "expected_benefit_brl": 19.589,
@@ -75921,7 +75921,7 @@
       },
       "supporting_metrics": {
         "priority_score": 63.68491620111732,
-        "churn_risk": 0.9949407662676175,
+        "churn_risk": 0.9949407662676174,
         "revenue_at_risk_brl": 206.62,
         "cost_brl": 10.331000000000001,
         "expected_benefit_brl": 20.662000000000003,
@@ -79087,7 +79087,7 @@
       },
       "supporting_metrics": {
         "priority_score": 63.221601489757916,
-        "churn_risk": 0.9964855899642556,
+        "churn_risk": 0.9964855899642555,
         "revenue_at_risk_brl": 292.39,
         "cost_brl": 1.0,
         "expected_benefit_brl": 29.239,
@@ -81091,7 +81091,7 @@
       },
       "supporting_metrics": {
         "priority_score": 62.88379888268156,
-        "churn_risk": 0.9966415265456628,
+        "churn_risk": 0.9966415265456627,
         "revenue_at_risk_brl": 241.15,
         "cost_brl": 1.0,
         "expected_benefit_brl": 24.115000000000002,
@@ -81651,7 +81651,7 @@
       },
       "supporting_metrics": {
         "priority_score": 62.79329608938548,
-        "churn_risk": 0.9965535813878827,
+        "churn_risk": 0.9965535813878826,
         "revenue_at_risk_brl": 258.71,
         "cost_brl": 1.0,
         "expected_benefit_brl": 25.871,

@@ -270,7 +270,7 @@ date `2018-08-07`, forecast = 348.1 orders
 |---|---|
 | recency_days | 0.5588 |
 | log1p_monetary | 0.4412 |
-| log1p_frequency | 1.303e-28 |
+| log1p_frequency | 1.29e-28 |
 
 **Cluster 1 — Recent · High-value · Repeat-heavy** (n = 2373)
 
@@ -287,7 +287,7 @@ date `2018-08-07`, forecast = 348.1 orders
 | feature | value | share |
 |---|---|---|
 | recency_days | -0.0009126 | 0.3731 |
-| log1p_frequency | -0.1718 | 4.449e-25 |
+| log1p_frequency | -0.1718 | 4.403e-25 |
 | log1p_monetary | -0.0195 | 0.6269 |
 
 **Cluster 1 — Recent · High-value · Repeat-heavy**: customer `c4cf9b10d2668bfabb498d93004ab4a0` (recency 180 d, frequency 2, monetary 230.84 BRL)

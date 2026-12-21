@@ -383,5 +383,5 @@ across this cycle (proven by the guards).
 - **Snapshot world:** one marketplace, 2016–2018 — recommendations describe
   that population, not today's business.
 - **Outstanding:** Gate B (TabularEditor) and Gate C (Power BI Desktop smoke
-  of the Decision Center page) pending a human session; Phases 7–11 not
-  started; repo state tracked in `docs/PROJECT_STATUS.md`.
+  of the Decision Center page) pending a human session; Phase 9 in progress; Phases 10–11 not started; repo state
+  tracked in `docs/PROJECT_STATUS.md`.

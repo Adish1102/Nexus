@@ -56,6 +56,8 @@ PREFIX = "t712_"  # cleanup marker: left(username, 5) = 't712_'
 # frontend/dist/assets/*.js). The set is pinned so a new frontend call
 # cannot appear without this test proving the backend answers it.
 BUNDLE_ENDPOINTS = {
+    "/api/v1/ai/ask",
+    "/api/v1/ai/schema",
     "/api/v1/analytics/customers",
     "/api/v1/analytics/sales",
     "/api/v1/customers/segments",
@@ -261,7 +263,7 @@ def test_root_content_negotiation_over_http(client: httpx.Client) -> None:
 
 def test_every_nav_route_serves_the_spa(client: httpx.Client) -> None:
     """Deep links are what a browser actually types — all four must be HTML."""
-    for route in ("/", "/dashboard", "/customers", "/decisions"):
+    for route in ("/", "/dashboard", "/customers", "/decisions", "/ask"):
         response = client.get(route, headers={"Accept": "text/html"})
         assert response.status_code == 200, route
         assert response.headers["content-type"].startswith("text/html"), route
@@ -307,7 +309,7 @@ def test_openapi_and_docs_are_served_without_a_token(client: httpx.Client) -> No
 
     spec = client.get("/openapi.json")
     assert spec.status_code == 200
-    assert len(spec.json()["paths"]) == 18  # pinned surface since Task 7.7
+    assert len(spec.json()["paths"]) == 20  # 18 since 7.7, +2 in Task 8.6
 
 
 def test_single_origin_default_sends_no_cors_headers(client: httpx.Client) -> None:
@@ -333,6 +335,9 @@ def test_every_endpoint_the_shipped_bundle_calls_answers(client: httpx.Client) -
     for path in sorted(found):
         if path.endswith("/predictions"):
             response = client.post(path, json={"customer_ids": [TOP_CUSTOMER]})
+        elif path.endswith("/ai/ask"):
+            # analyst+ endpoint (Task 8.6); open mode passes the role guard
+            response = client.post(path, json={"question": "safety stock reorder point"})
         else:
             response = client.get(path)
         assert response.status_code == 200, f"{path} -> {response.status_code}"

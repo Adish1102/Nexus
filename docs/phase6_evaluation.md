@@ -6,11 +6,11 @@
 
 | file | bytes | sha256 | records |
 |---|---|---|---|
-| retention_recommendations.json | 4569617 | 76bbf667107e330fc595a3a195c43964de3f30d8e3b9a0beabb87c085094f957 | 2000 |
-| retention_strategy_evaluation.json | 15129 | 561e0e4c8bd19af2a51c0345c7b2f932890f1f32917ad4d80a7605bb841aa6e0 | — |
+| retention_recommendations.json | 4569616 | f288e7f9f076e795533e2fadcb4ec724343cbb51cf914cb8d766734d9bf63586 | 2000 |
+| retention_strategy_evaluation.json | 15128 | fa817f2166cdac8915fe94fd16fd29a2229824ff34938b53699ad8ab549c5d62 | — |
 | inventory_recommendations.json | 192336 | 2535b18596823295e3b5db1f9494a7bc5e5d39dd28872c45a1ae282aed1bf7e8 | 73 |
-| campaign_recommendations.json | 19726 | 6cfee7ff4fc607782dc1e1cc7c0c74163729ba3634735cc1338ae415fa29e7a3 | 3 |
-| unified_recommendations.json | 5682761 | 398d79c3d0584c93d83abae18076130fb52fd2a2f6125c8eaa1931ff076ff1b8 | 2076 |
+| campaign_recommendations.json | 19726 | b89a0dab748dbc359994db046f834bb46cccf744a0c89f00b6453b7e785a5aaa | 3 |
+| unified_recommendations.json | 5682767 | 148c1fa9af9d5c34701b1ab971a908a6f6175f84b481f8615b7af755f9d1f9e6 | 2076 |
 
 ## 1. Success criteria status (S1–S9)
 

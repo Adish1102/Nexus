@@ -73,7 +73,15 @@ from starlette.types import Scope
 from nexus.api.core.config import cors_origin_list, get_settings
 from nexus.api.core.errors import register_exception_handlers
 from nexus.api.core.security import TOKEN_ENV_VAR
-from nexus.api.routes import analytics, auth, decisions, health, inference, recommendations
+from nexus.api.routes import (
+    ai,
+    analytics,
+    auth,
+    decisions,
+    health,
+    inference,
+    recommendations,
+)
 from nexus.api.services.store import (
     DECISIONS_DIR,
     OUTPUT_NAME,
@@ -136,6 +144,12 @@ _ERROR_RESPONSES: dict[str, dict[str, str]] = {
         "404": "Unknown engine id (valid ids listed in the body)",
         "503": _ARTEFACT_503,
     },
+    "/api/v1/ai/ask": {
+        "400": "SQL rejected by the guardrails or the database (body = the full ask state)",
+        "403": "Requires role analyst or higher",
+        "503": "Knowledge base or AI provider unavailable (body = the full ask state)",
+    },
+    "/api/v1/ai/schema": {"503": _WAREHOUSE_503},
 }
 
 
@@ -182,6 +196,13 @@ def _nexus_openapi(app: FastAPI) -> dict[str, Any]:
         {
             "name": "decisions",
             "description": "Phase-6 decision artefacts: catalogue and per-engine payloads",
+        },
+        {
+            "name": "ai",
+            "description": (
+                "Phase-8 ask pipeline (RAG + Text-to-SQL + LangGraph) and the "
+                "privilege-derived warehouse schema catalog"
+            ),
         },
     ]
     for path, operations in schema["paths"].items():
@@ -283,6 +304,7 @@ def create_app(
     app.include_router(analytics.router)
     app.include_router(inference.router)
     app.include_router(decisions.router)
+    app.include_router(ai.router)
 
     @app.get("/", include_in_schema=False)
     def root(request: Request) -> Any:

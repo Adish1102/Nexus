@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 from nexus.api import create_app
 from nexus.api.app import _ERROR_RESPONSES, _OPEN_PATHS
 
-# The complete Task 6.7–7.6 surface (exact — not a subset guard: the
+# The complete Task 6.7–8.6 surface (exact — not a subset guard: the
 # foundation test already pins "old endpoints stay", this pins "no
 # undocumented drift in either direction").
 EXPECTED_PATHS = {
@@ -40,6 +40,8 @@ EXPECTED_PATHS = {
     "/api/v1/predictions",
     "/api/v1/decisions",
     "/api/v1/decisions/{engine}",
+    "/api/v1/ai/ask",
+    "/api/v1/ai/schema",
 }
 
 EXPECTED_TAGS = {
@@ -49,6 +51,7 @@ EXPECTED_TAGS = {
     "analytics",
     "inference",
     "decisions",
+    "ai",
 }
 
 # Endpoints that legitimately never return 401 (liveness) or 503 (no
@@ -77,9 +80,9 @@ def _operations(spec: dict) -> Iterator[tuple[str, str, dict]]:
 # ------------------------------------------------------------ surface
 
 
-def test_the_documented_surface_is_exactly_the_18_endpoints(spec):
+def test_the_documented_surface_is_exactly_the_20_endpoints(spec):
     assert set(spec["paths"]) == EXPECTED_PATHS
-    assert sum(1 for _ in _operations(spec)) == 18
+    assert sum(1 for _ in _operations(spec)) == 20
 
 
 def test_every_operation_has_a_summary_and_a_description(spec):
@@ -173,7 +176,8 @@ def test_403_is_documented_only_where_roles_can_deny(spec):
     with_403 = {
         path for path, _, operation in _operations(spec) if "403" in operation["responses"]
     }
-    assert with_403 == {"/api/v1/predictions"}  # the only analyst+ endpoint
+    # predictions (7.6) and the ask pipeline (8.6) are the analyst+ endpoints
+    assert with_403 == {"/api/v1/predictions", "/api/v1/ai/ask"}
 
 
 def test_lookup_endpoints_document_404_and_catalogues_do_not(spec):

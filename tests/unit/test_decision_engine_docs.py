@@ -33,6 +33,7 @@ ARCH_DOC = REPO_ROOT / "docs" / "decision_engine_architecture.md"
 INTERVIEW_DOC = REPO_ROOT / "docs" / "interview_technical_explanation.md"
 ADR_DOC = REPO_ROOT / "docs" / "ARCHITECTURE_DECISIONS.md"
 README = REPO_ROOT / "README.md"
+PROJECT_STATUS = REPO_ROOT / "docs" / "PROJECT_STATUS.md"
 DECISIONS = REPO_ROOT / "decisions"
 MODELS = REPO_ROOT / "models"
 
@@ -385,22 +386,189 @@ def test_no_clock_timestamps() -> None:
 
 
 def test_readme_phase_status_is_current() -> None:
-    """The README must not advertise stale phase state (it said Phase 0 current)."""
+    """The README phase list must not advertise stale phase state.
+
+    Rewritten at Task 7.13 to be **self-maintaining**: the old version
+    hardcoded "Phase <= 6 complete / Phase 7 is next", so it went stale the
+    moment Phase 7 finished and had to be edited by hand every task. Now no
+    phase number appears in the test — every phase must be either
+    ``**complete**`` or the single ``*(next)*``, the ``*(next)*`` marker must
+    sit on the first incomplete phase, and phase numbers must run contiguously
+    from 0.
+    """
     assert README.is_file(), "missing README.md"
     text = README.read_text(encoding="utf-8")
-    for phase in range(7):
-        assert f"**Phase {phase}:" in text, f"Phase {phase} missing from README"
+    rows: dict[int, str] = {}
     for line in text.splitlines():
         match = re.match(r"- \*\*Phase (\d+):\*\*", line)
-        if not match:
-            continue
-        number = int(match.group(1))
-        if number <= 6:
-            assert "**complete**" in line, f"Phase {number} not marked complete: {line}"
-        elif number == 7:
-            assert "*(next)*" in line, f"Phase 7 should be marked next: {line}"
+        if match:
+            rows[int(match.group(1))] = line
+    assert rows, "README phase list missing"
+    assert sorted(rows) == list(range(max(rows) + 1)), (
+        f"phase numbers not contiguous from 0: {sorted(rows)}"
+    )
+    assert len(rows) >= 12, f"phase list shrank to {len(rows)} entries"
+    next_number: int | None = None
+    for number in sorted(rows):
+        line = rows[number]
+        complete = "**complete**" in line
+        is_next = "*(next)*" in line
+        assert not (complete and is_next), f"Phase {number} is both complete and next: {line}"
+        if is_next:
+            assert next_number is None, f"more than one *(next)* phase: {line}"
+            next_number = number
+        if next_number is None:
+            assert complete, (
+                f"Phase {number} precedes the *(next)* marker but is not complete: {line}"
+            )
+        else:
+            assert not complete, (
+                f"Phase {number} follows the *(next)* marker but is already complete: {line}"
+            )
+    assert next_number is not None, "README marks no phase as *(next)*"
     assert "*(current)*" not in text, "README still marks a phase as current"
-    assert "794 passing tests" in text
+
+    # the suite-size claim must agree with the tracker (both are rewritten at
+    # task end, so a lone edit is a stale claim) and must not fall below the
+    # Phase-7 closure baseline — the suite only grows, so a smaller number
+    # means tests were lost.
+    readme_count = re.search(r"\*\*(\d+) passing tests\*\*", text)
+    assert readme_count, "README no longer states a suite size"
+    tracker = PROJECT_STATUS.read_text(encoding="utf-8")
+    tracker_count = re.search(r"suite \*\*(\d+) passed\*\*", tracker)
+    assert tracker_count, "PROJECT_STATUS no longer states a suite size"
+    assert readme_count.group(1) == tracker_count.group(1), (
+        f"README claims {readme_count.group(1)} tests "
+        f"but PROJECT_STATUS claims {tracker_count.group(1)}"
+    )
+    assert int(readme_count.group(1)) >= 794, (
+        f"suite-size claim {readme_count.group(1)} fell below the Phase-7 baseline (794)"
+    )
+
+
+# ------------------------------------------------- phase / ADR claim freshness (7.13)
+
+# "Phases 7–11 not started" wraps over a line break in the architecture doc,
+# so claims are matched against whitespace-normalised text. `**…**` may wrap
+# the range ("**Phases 8–11** not started").
+PHASE_CLAIM = re.compile(
+    r"Phases (\d+)[–-](\d+)\**\s*(are\s+)?(complete|planned|not started)",
+    re.IGNORECASE,
+)
+ADR_RANGE = re.compile(r"ADR-001\s*…\s*ADR-(\d{3})")
+ADR_NUMBER = re.compile(r"ADR-(\d{3})")
+IN_PROGRESS = re.compile(r"Phase (\d+)[^.;\n]{0,60}?in progress", re.IGNORECASE)
+
+
+def _readme_phase_rows() -> dict[int, str]:
+    rows: dict[int, str] = {}
+    for line in README.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"- \*\*Phase (\d+):\*\*", line)
+        if match:
+            rows[int(match.group(1))] = line
+    return rows
+
+
+def _prose(path: Path) -> str:
+    """Document text with table rows stripped, whitespace normalised.
+
+    Table rows are *historical* records of what a task did at the time (the
+    Task Log still says "README targeted update: phases 0–6 complete / 7
+    next", which was true on 2026-12-18); only prose makes present-tense
+    claims about the current state, so only prose is checked.
+    """
+    lines = [
+        line
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if not line.lstrip().startswith("|")
+    ]
+    return re.sub(r"\s+", " ", " ".join(lines))
+
+
+def test_phase_range_claims_are_current() -> None:
+    """Prose that summarises phase state must agree with the README list.
+
+    Task 7.13: the phase list is the source of truth, so `Phases X–Y …`
+    sentences in the README, the architecture doc and the tracker are checked
+    against it instead of being hand-edited (which is how "Phases 7–11 not
+    started" survived a completed Phase 7).
+    """
+    rows = _readme_phase_rows()
+    complete = [n for n, line in rows.items() if "**complete**" in line]
+    assert complete, "README marks no phase complete"
+    last_complete = max(complete)
+
+    claims = 0
+    for doc in (README, ARCH_DOC, PROJECT_STATUS):
+        for match in PHASE_CLAIM.finditer(_prose(doc)):
+            claims += 1
+            start, end = int(match.group(1)), int(match.group(2))
+            claim = match.group(0)
+            if match.group(4).lower() == "complete":
+                assert end == last_complete, (
+                    f"{doc.name}: {claim!r} but the README marks phases 0-{last_complete} complete"
+                )
+            else:  # "planned" / "not started"
+                assert start > last_complete, (
+                    f"{doc.name}: {claim!r} but Phase {start} is already complete"
+                )
+    assert claims >= 2, f"only {claims} phase-range claim(s) found; the status summary vanished"
+
+    # the tracker must not still call an already-completed phase "in progress"
+    for match in IN_PROGRESS.finditer(_prose(PROJECT_STATUS)):
+        number = int(match.group(1))
+        assert number > last_complete, (
+            f"PROJECT_STATUS calls Phase {number} 'in progress' "
+            f"but it is complete: {match.group(0)!r}"
+        )
+
+
+def test_tracker_phase_table_matches_the_readme_list() -> None:
+    """The tracker's Completed Phases table must agree with the README list.
+
+    Task 7.13: the Phase 7 row still read **In progress** after Phase 7
+    finished. Both documents are checked against each other rather than
+    against a hardcoded phase number, so the row has to be updated whenever
+    the README list changes.
+    """
+    rows = _readme_phase_rows()
+    complete = {n for n, line in rows.items() if "**complete**" in line}
+    table: dict[int, str] = {}
+    for line in PROJECT_STATUS.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"\| Phase (\d+):[^|]*\|([^|]*)\|", line)
+        if match:
+            table[int(match.group(1))] = match.group(2)
+    assert table, "PROJECT_STATUS Completed Phases table missing"
+    assert sorted(table) == sorted(rows), (
+        f"phase numbers differ: tracker {sorted(table)} vs README {sorted(rows)}"
+    )
+    for number in sorted(table):
+        marked_complete = "**Complete**" in table[number]
+        assert marked_complete == (number in complete), (
+            f"Phase {number}: tracker says {table[number].strip()!r} "
+            f"but the README says {'complete' if number in complete else 'not complete'}"
+        )
+
+
+def test_adr_range_pointers_match_the_adr_table() -> None:
+    """Present-tense `ADR-001 … ADR-NNN` pointers must cite the current table.
+
+    Task 7.13: README and PROJECT_STATUS both summarised the ADR table with a
+    hand-typed final number (they said 037 and 027 while the table ended at
+    039). Historical rows that record "what the table held at the time" are
+    deliberately out of scope — only the full `ADR-001 … ADR-NNN` pointers
+    that describe the table as it stands now are checked.
+    """
+    numbers = [int(n) for n in ADR_NUMBER.findall(ADR_DOC.read_text(encoding="utf-8"))]
+    assert numbers, "no ADRs found in ARCHITECTURE_DECISIONS.md"
+    highest = max(numbers)
+    for doc in (README, PROJECT_STATUS):
+        cited = ADR_RANGE.findall(doc.read_text(encoding="utf-8"))
+        assert cited, f"{doc.name} no longer points at the ADR table"
+        for value in cited:
+            assert int(value) == highest, (
+                f"{doc.name} cites ADR-{value} as the last ADR, table ends at ADR-{highest:03d}"
+            )
 
 
 def test_readme_links_and_paths_resolve() -> None:

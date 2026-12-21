@@ -36,9 +36,9 @@ NEXUS transforms raw business data into actionable insights across four fundamen
 - **Phase 4:** Machine learning and statistical analysis — **complete**
 - **Phase 5:** Explainability and model tracking — **complete**
 - **Phase 6:** Prescriptive analytics and optimization — **complete**
-- **Phase 7:** FastAPI backend and React frontend *(next)*
-- **Phase 8:** RAG, Text-to-SQL and LangGraph
-- **Phase 9:** Neo4j knowledge graph
+- **Phase 7:** FastAPI backend and React frontend — **complete**
+- **Phase 8:** RAG, Text-to-SQL and LangGraph — **complete**
+- **Phase 9:** Neo4j knowledge graph *(next)*
 - **Phase 10:** Testing, deployment and monitoring
 - **Phase 11:** Documentation and final demonstration
 
@@ -129,12 +129,22 @@ page through `frontend/src/lib/decisions.ts`, and a parity test pins its
 embedded class map against `unified.METRIC_CLASSES` so the browser can never
 silently disagree with the Python export layer.
 
+The **ask** page at `/ask` (Task 8.7) is the analyst surface for the
+Phase-8 pipeline: a question (or an explicit pasted SELECT) POSTs to
+`/api/v1/ai/ask` and the route, evidence citations, SQL result table and
+answer are all rendered from the state the server returns — 400/503
+failures carry that same state, so route and evidence survive an error.
+An offline answer always shows its provider disclosure, and the
+"Show readable schema" panel renders the privilege-derived catalog from
+`/api/v1/ai/schema`. Its pure helpers live in `frontend/src/lib/ask.ts`
+and are executed by the Python suite through node's type stripping.
+
 **End-to-end validation** (Task 7.12) runs against a *real* server rather than
 the in-process test client: `tests/integration/test_e2e_server.py` spawns the
 production entry point (`python -m nexus.api`) on a free port and drives it
-over HTTP. It checks liveness/readiness, content negotiation, all four nav
+over HTTP. It checks liveness/readiness, content negotiation, all five nav
 routes plus a nested deep link, every asset `index.html` references, the JSON
-404s that must not be swallowed by the SPA, the 18-path OpenAPI surface, the
+404s that must not be swallowed by the SPA, the 20-path OpenAPI surface, the
 absence of CORS headers in the single-origin default, that **every endpoint
 string baked into the built bundle answers**, and — in a second,
 fail-closed (JWT) server — the full `login → JWT → RBAC` flow down to the
@@ -144,30 +154,33 @@ serving contract pinned from the Python side.
 ## Quick Start
 
 ```bash
-# Prerequisites: uv, Git, PostgreSQL 18, Docker (optional for now)
+# Prerequisites: uv, Git, PostgreSQL 18, Docker (the Neo4j runtime, Phase 9)
 
 uv python install 3.11
 uv sync
 cp .env.example .env   # then edit with your local settings
+docker compose up -d --wait   # Phase 9: start the Neo4j knowledge graph
 ```
 
 Detailed setup instructions will be expanded in later phases.
 
 ## Project Status
 
-Phases 0–6 are complete (planning → EDA → warehouse → analytics/Power BI →
-ML/statistics → explainability/tracking → prescriptive decision engine);
-Phases 7–11 are planned. The test suite stands at **794 passing tests**
-(Task 7.12; ruff clean), Power BI Gate A validates with 0 errors. Backend
-coverage of `nexus.api` is **96%** (1,137 statements, 47 missed — measured
-with `uv run pytest -q --cov=nexus.api --cov-report=term-missing`; the
-remainder is defensive branches such as the DB-down paths in the health
-probes).
+Phases 0–8 are complete (planning → EDA → warehouse → analytics/Power BI →
+ML/statistics → explainability/tracking → prescriptive decision engine →
+FastAPI backend + React frontend → RAG, Text-to-SQL and LangGraph);
+Phase 9 is in progress and Phases 10–11
+are planned. The test suite
+stands at **960 passing tests** (Task 9.3; ruff clean), Power BI Gate A
+validates with 0 errors. Backend coverage of `nexus.api` is **96%**
+(1,246 statements, 49 missed — measured with
+`uv run pytest -q --cov=nexus.api --cov-report=term-missing`; the remainder
+is defensive branches such as the DB-down paths in the health probes).
 
 See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the live development
 tracker (task log, pending tasks, known issues), and
 [docs/ARCHITECTURE_DECISIONS.md](docs/ARCHITECTURE_DECISIONS.md) for the ADR
-table (ADR-001…ADR-037). Phase-6 deliverables:
+table (ADR-001…ADR-047). Phase-6 deliverables:
 [architecture](docs/decision_engine_architecture.md) ·
 [framework](docs/decision_framework.md) ·
 [evaluation](docs/phase6_evaluation.md) ·

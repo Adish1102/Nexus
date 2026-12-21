@@ -271,11 +271,11 @@
       },
       "ridge_value": {
         "n": 57,
-        "mae": 118.81397924116752,
+        "mae": 118.81397924116749,
         "rmse": 207.9270496652334,
-        "mean_error": 10.272106206451163,
+        "mean_error": 10.272106206451143,
         "mean_actual": 167.08701754385964,
-        "mean_predicted": 177.3591237503108
+        "mean_predicted": 177.35912375031077
       },
       "lightgbm_value": {
         "n": 57,
@@ -299,9 +299,9 @@
         "n": 171,
         "mae": 124.59238525178829,
         "rmse": 199.37075362021915,
-        "mean_error": 24.714103019233413,
+        "mean_error": 24.71410301923337,
         "mean_actual": 173.27637426900583,
-        "mean_predicted": 197.99047728823928
+        "mean_predicted": 197.9904772882392
       },
       "lightgbm_value": {
         "n": 171,
@@ -335,21 +335,21 @@
   "calibration": {
     "method": "Platt scaling on validation logits of the chosen propensity (strictly monotone: ranking metrics invariant)",
     "fit_cohort": "validation",
-    "mean_p_raw_test": 0.5436279063234829,
-    "mean_p_calibrated_test": 0.003674366067264133,
+    "mean_p_raw_test": 0.5436279063234833,
+    "mean_p_calibrated_test": 0.003674366067264135,
     "test_base_rate": 0.005052146423612137,
-    "score_ratio_raw": 85.15466108364406,
-    "score_ratio_calibrated": 0.5735222121302168
+    "score_ratio_raw": 85.15466108364411,
+    "score_ratio_calibrated": 0.5735222121302173
   },
   "combined": {
     "split": "test",
     "note": "score = p_hat x value_hat; capture % is the share of the split's ACTUAL window revenue falling in the top deciles of the score (random anchor = 10%)",
     "n": 33847,
     "spearman": -0.0062603411868040375,
-    "total_predicted_revenue": 16993.61226119348,
+    "total_predicted_revenue": 16993.61226119349,
     "total_actual_revenue": 29630.260000000002,
-    "calibration_ratio": 0.5735222121302168,
-    "mae": 1.3718989931570653,
+    "calibration_ratio": 0.5735222121302173,
+    "mae": 1.3718989931570655,
     "top_decile_capture_pct": 10.601391955386148,
     "top_decile_lift": 1.0601391955386148,
     "deciles": [
@@ -358,7 +358,7 @@
         "n": 3385,
         "revenue": 3141.2200000000003,
         "mean_actual": 0.9279822747415067,
-        "mean_score": 1.028411345558137,
+        "mean_score": 1.0284113455581374,
         "cumulative_capture_pct": 10.601391955386148
       },
       {
@@ -366,7 +366,7 @@
         "n": 3385,
         "revenue": 1660.4899999999998,
         "mean_actual": 0.4905435745937961,
-        "mean_score": 0.7337215018364531,
+        "mean_score": 0.7337215018364537,
         "cumulative_capture_pct": 16.205426479551647
       },
       {
@@ -374,7 +374,7 @@
         "n": 3385,
         "revenue": 3475.27,
         "mean_actual": 1.0266676514032496,
-        "mean_score": 0.6123193618852336,
+        "mean_score": 0.6123193618852341,
         "cumulative_capture_pct": 27.934213199614177
       },
       {
@@ -382,7 +382,7 @@
         "n": 3384,
         "revenue": 1461.4099999999999,
         "mean_actual": 0.4318587470449172,
-        "mean_score": 0.5237846981012164,
+        "mean_score": 0.5237846981012165,
         "cumulative_capture_pct": 32.866367018041686
       },
       {
@@ -390,7 +390,7 @@
         "n": 3385,
         "revenue": 2541.44,
         "mean_actual": 0.7507946824224521,
-        "mean_score": 0.46120440386925116,
+        "mean_score": 0.46120440386925127,
         "cumulative_capture_pct": 41.44354453858994
       },
       {
@@ -398,7 +398,7 @@
         "n": 3385,
         "revenue": 4355.72,
         "mean_actual": 1.286771048744461,
-        "mean_score": 0.4118331079992918,
+        "mean_score": 0.4118331079992919,
         "cumulative_capture_pct": 56.14378679093602
       },
       {
@@ -406,7 +406,7 @@
         "n": 3384,
         "revenue": 3065.3300000000004,
         "mean_actual": 0.9058303782505911,
-        "mean_score": 0.3734041800631423,
+        "mean_score": 0.37340418006314247,
         "cumulative_capture_pct": 66.4890554453454
       },
       {
@@ -414,7 +414,7 @@
         "n": 3385,
         "revenue": 3437.27,
         "mean_actual": 1.0154416543574594,
-        "mean_score": 0.3427141558540304,
+        "mean_score": 0.3427141558540305,
         "cumulative_capture_pct": 78.08959489386862
       },
       {
@@ -422,7 +422,7 @@
         "n": 3385,
         "revenue": 1908.6,
         "mean_actual": 0.5638404726735597,
-        "mean_score": 0.29959045604889517,
+        "mean_score": 0.2995904560488952,
         "cumulative_capture_pct": 84.5309828533398
       },
       {
@@ -430,7 +430,7 @@
         "n": 3384,
         "revenue": 4583.51,
         "mean_actual": 1.3544651300236408,
-        "mean_score": 0.23362035464145,
+        "mean_score": 0.23362035464145006,
         "cumulative_capture_pct": 100.0
       }
     ],

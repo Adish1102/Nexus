@@ -1,0 +1,40 @@
+# NEXUS Phase 9 (Task 9.2, ADR-046): the Neo4j knowledge-graph runtime.
+# ADR-004 reserved Docker for exactly this phase. Community edition, pinned
+# to the 5.x LTS line, bounded heaps so a laptop runs it comfortably.
+#
+#   docker compose up -d --wait   # start (waits for the healthcheck)
+#   docker compose down           # stop; data persists in the neo4j_data volume
+#
+# The password is read from .env (NEXUS_NEO4J_PASSWORD, declared in
+# .env.example) with the same `change_me` default the example ships, so the
+# container and nexus.graph.config agree without any extra wiring.
+services:
+  neo4j:
+    image: neo4j:5.26.35
+    container_name: nexus-neo4j
+    ports:
+      - "7474:7474" # Neo4j Browser
+      - "7687:7687" # bolt — the NEXUS_NEO4J_URI default
+    environment:
+      NEO4J_AUTH: neo4j/${NEXUS_NEO4J_PASSWORD:-change_me}
+      # mirrored for the healthcheck (cypher-shell runs inside the container,
+      # where the NEXUS_* variable is otherwise invisible)
+      NEXUS_NEO4J_PASSWORD: ${NEXUS_NEO4J_PASSWORD:-change_me}
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512m
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "cypher-shell -u neo4j -p $$NEXUS_NEO4J_PASSWORD 'RETURN 1' >/dev/null 2>&1",
+        ]
+      interval: 10s
+      timeout: 10s
+      retries: 18
+      start_period: 30s
+
+volumes:
+  neo4j_data:

@@ -167,7 +167,7 @@ def test_api_routes_docs_and_openapi_win_over_the_mount(tmp_path):
     assert client.get("/health").json() == {"status": "ok", "artefact_present": True}
     assert client.get("/health/ready").status_code in (200, 503)
     assert client.get("/docs").status_code == 200
-    assert len(client.get("/openapi.json").json()["paths"]) == 18
+    assert len(client.get("/openapi.json").json()["paths"]) == 20
 
 
 def test_without_a_build_the_api_behaves_exactly_as_before(tmp_path):
@@ -623,3 +623,165 @@ def test_decision_helpers_behave_as_documented_via_node(tmp_path: Path):
     assert "no economic rank" in got["impact"][1]
     assert got["pretty"] == "Discount 10pct"
     assert "Platt-calibrated" in got["prov"]
+
+
+# ------------------------------------ Task 8.7 — ask page (analyst surface)
+
+
+def test_ask_route_is_registered_and_linked_in_the_nav():
+    app = _text("src/App.tsx")
+    assert 'path="/ask"' in app
+    assert "AskPage" in app
+    assert 'to="/ask"' in app
+    assert "lazy(" in app  # shares the route-level split with the other pages
+
+
+def test_ask_page_posts_the_question_and_reads_the_state():
+    page = _text("src/pages/AskPage.tsx")
+    assert '"/api/v1/ai/ask"' in page
+    assert '"/api/v1/ai/schema"' in page
+    assert "apiPostRaw" in page  # 400/503 carry the ask state, not {"detail"}
+    assert "question" in page and "sql" in page  # request body keys per AskRequest
+    # Rule 11 guard: business numbers must arrive from the API, never be
+    # typed into the page (observed anchors from the Phase-6 artefacts).
+    for anchor in ("2076", "38486", "5351.67", "99591.97", "77808", "12972"):
+        assert anchor not in page, f"hardcoded anchor {anchor!r} in AskPage"
+    # the server's own texts are rendered from the state, never reproduced
+    # (OFFLINE_NOTICE and REFUSAL are the API's to change, not the page's)
+    assert "No language model is configured" not in page
+    assert "Please provide a non-empty question." not in page
+
+
+def test_ask_page_renders_route_evidence_and_result():
+    page = _text("src/pages/AskPage.tsx")
+    for token in (
+        "routeLabel",
+        "isAskState",
+        "citation",
+        "excerpt",
+        "provenance",
+        "cellText",
+        "hits",
+        "row_count",
+        "columns",
+        "answer",
+        "provider",
+    ):
+        assert token in page, token
+    # evidence and SQL result are rendered from the state, row by row
+    assert "state.result" in page and "state.hits" in page
+
+
+def test_ask_page_handles_loading_and_rbac_states():
+    page = _text("src/pages/AskPage.tsx")
+    assert "Asking…" in page  # busy state on the submit button
+    # auth/role/contract failure states: 401 token, 403 viewer, 422 bounds,
+    # 503 knowledge base or provider down (ApiError covers the schema GET)
+    for token in ("401", "403", "422", "503", "ApiError"):
+        assert token in page, token
+    assert "analyst" in page  # role requirement stated in the UI
+
+
+def test_ask_page_states_the_honesty_contract():
+    page = _text("src/pages/AskPage.tsx")
+    assert "advice only, a human decides" in page
+    assert "never invents numbers" in page  # evidence-bounded disclosure
+    assert "privilege-derived" in page  # the schema view says what it omits
+    # offline identity travels with the answer (Rule 4), as a chip
+    assert 'state.provider === "offline"' in page
+
+
+def test_ask_helpers_are_shared_by_the_page():
+    lib = _text("src/lib/ask.ts")
+    page = _text("src/pages/AskPage.tsx")
+    for name in (
+        "routeLabel",
+        "isAskState",
+        "detailOf",
+        "citation",
+        "provenance",
+        "excerpt",
+        "cellText",
+    ):
+        assert f"export function {name}" in lib, name
+        assert name in page, name
+    # the contract types mirror schemas_ai.py and are imported by the page
+    for contract in ("AskState", "AskSqlResult"):
+        assert f"interface {contract}" in lib, contract
+        assert contract in page, contract
+    assert "interface AskHit" in lib  # evidence rows share the API's shape
+
+
+def test_built_bundle_contains_the_ask_contract():
+    assets = list((FRONTEND / "dist" / "assets").glob("*.js"))
+    if not assets:
+        pytest.skip("frontend not built yet (npm run build)")
+    bundle = "".join(path.read_text(encoding="utf-8") for path in assets)
+    assert "/api/v1/ai/ask" in bundle
+    assert "/api/v1/ai/schema" in bundle
+    assert any(path.name.startswith("AskPage-") for path in assets), (
+        "the ask page must ship as its own lazy chunk"
+    )
+
+
+@pytest.mark.skipif(NODE is None, reason="node not installed")
+def test_ask_helpers_behave_as_documented_via_node(tmp_path: Path):
+    """Cross-language check: execute lib/ask.ts with node's type stripping
+    and pin the routing labels, state/detail discrimination, citations,
+    provenance disclosure, excerpts and cell rendering."""
+    runner = tmp_path / "runner.mjs"
+    runner.write_text(
+        'import { pathToFileURL } from "node:url";\n'
+        "const m = await import(pathToFileURL(process.argv[2]).href);\n"
+        "const offline = {question: 'q', route: 'retrieval', provider: 'offline', model: 'none'};\n"
+        "const online = {question: 'q', route: 'sql', provider: 'openai', model: 'gpt-x'};\n"
+        "process.stdout.write(JSON.stringify({\n"
+        "  labels: [m.routeLabel('sql'), m.routeLabel('retrieval'),\n"
+        "    m.routeLabel('refuse'), m.routeLabel('nope')],\n"
+        "  isState: [m.isAskState(offline), m.isAskState({detail: 'x'}),\n"
+        "    m.isAskState(null), m.isAskState({question: 'q'})],\n"
+        "  detail: [m.detailOf({detail: 'requires role analyst or higher'}),\n"
+        "    m.detailOf({}), m.detailOf(null, 'fallback')],\n"
+        "  cite: m.citation({chunk_id: 1, source: 'docs/API.md',\n"
+        "    heading: 'Endpoints', text: 't', score: 0.5}),\n"
+        "  prov: [m.provenance(offline),\n"
+        "    m.provenance({question: 'q', route: 'refuse'}),\n"
+        "    m.provenance(online)],\n"
+        "  excerpt: [m.excerpt('short'), m.excerpt('x'.repeat(250)),\n"
+        "    m.excerpt('x'.repeat(250), 10)],\n"
+        "  cells: [m.cellText(null), m.cellText('abc'), m.cellText(5),\n"
+        "    m.cellText(true), m.cellText({a: 1})],\n"
+        "}));\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    proc = subprocess.run(
+        [NODE, str(runner), str((FRONTEND / "src/lib/ask.ts").resolve())],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",  # node writes UTF-8; locale decoding is cp1252 here
+        timeout=60,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    got = json.loads(proc.stdout)
+    assert got["labels"] == [
+        "SQL execution",
+        "Knowledge retrieval",
+        "Refused",
+        "Unknown route (nope)",
+    ]
+    # state vs {"detail"} vs malformed bodies
+    assert got["isState"] == [True, False, False, False]
+    assert got["detail"] == [
+        "requires role analyst or higher",
+        "request failed",
+        "fallback",
+    ]
+    assert got["cite"] == "[docs/API.md#Endpoints]"
+    # offline disclosure travels; a refusal generated by code has no provider
+    assert got["prov"] == ["offline · none", None, "openai · gpt-x"]
+    assert got["excerpt"][0] == "short"
+    assert got["excerpt"][1] == "x" * 200 + "…"
+    assert got["excerpt"][2] == "x" * 10 + "…"
+    assert got["cells"] == ["–", "abc", "5", "true", '{"a":1}']

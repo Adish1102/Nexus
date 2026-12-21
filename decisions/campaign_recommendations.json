@@ -33,7 +33,7 @@
     ],
     "evidence": {
       "churn_metrics.json_sha256": "92eb2a5f8c75bb4147e9aafde0a184bc134d018293ffd9e4afd2cbf2d20de3af",
-      "clv_metrics.json_sha256": "55e7f4854b96e1caaa32656cd84fb934f244a051c021b93d84d219b2827a21e2",
+      "clv_metrics.json_sha256": "20dc3e5e0af265f1b9ae344fd5cb13b1eb89cec5937cfc865be2230bc882c0bc",
       "rfm_segments.json_sha256": "a253d5b814e356459ba19205535f8fcbc0a7932f548c69c47c3215771f3b4ad2"
     }
   },

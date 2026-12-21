@@ -1510,7 +1510,7 @@
             },
             {
               "feature": "log1p_frequency",
-              "mean_share": 1.3030911944828378e-28
+              "mean_share": 1.2896918881733207e-28
             }
           ]
         },
@@ -1539,7 +1539,7 @@
           "cluster": 0,
           "segment_name": "Recent \u00b7 Low-value",
           "customer_id": "8abea240aa98aa623bf8b33682aa689d",
-          "distance_to_centroid": 6.517158497946561e-05,
+          "distance_to_centroid": 6.517158497946565e-05,
           "raw_rfm": {
             "recency_days": 196,
             "frequency_orders": 1,
@@ -1549,17 +1549,17 @@
             {
               "feature": "recency_days",
               "value": -0.0009125559569108007,
-              "share": 0.3730508079284545
+              "share": 0.3730508079284543
             },
             {
               "feature": "log1p_frequency",
               "value": -0.17178744671010965,
-              "share": 4.448828391072366e-25
+              "share": 4.403082387582487e-25
             },
             {
               "feature": "log1p_monetary",
               "value": -0.019503780039868458,
-              "share": 0.6269491920715455
+              "share": 0.6269491920715458
             }
           ]
         },
