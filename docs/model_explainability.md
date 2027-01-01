@@ -18,8 +18,8 @@
 
 | model | max |sum(SHAP) + expected − output| | units |
 |---|---|---|
-| churn | 2.665e-15 | log-odds of P(will_reorder) |
-| clv_propensity | 2.665e-15 | log-odds of P(reorder) |
+| churn | 3.553e-15 | log-odds of P(will_reorder) |
+| clv_propensity | 3.553e-15 | log-odds of P(reorder) |
 | clv_value | 2.416e-13 | BRL of raw E[revenue | reorder] prediction (unclipped) |
 | forecast | 5.684e-14 | orders/day (one-day-ahead point forecast) |
 

@@ -38,9 +38,9 @@ NEXUS transforms raw business data into actionable insights across four fundamen
 - **Phase 6:** Prescriptive analytics and optimization — **complete**
 - **Phase 7:** FastAPI backend and React frontend — **complete**
 - **Phase 8:** RAG, Text-to-SQL and LangGraph — **complete**
-- **Phase 9:** Neo4j knowledge graph *(next)*
-- **Phase 10:** Testing, deployment and monitoring
-- **Phase 11:** Documentation and final demonstration
+- **Phase 9:** Neo4j knowledge graph — **complete**
+- **Phase 10:** Testing, deployment and monitoring **complete**
+- **Phase 11:** Documentation and final demonstration *(next)*
 
 ## Decision Engine (Phase 6)
 
@@ -109,7 +109,7 @@ as before (no mount).
 The first page is the **executive dashboard** at `/dashboard` (Task 7.9):
 headline KPIs from `GET /api/v1/dashboard/overview` plus the monthly revenue
 trend from `GET /api/v1/analytics/sales`, rendered with recharts in its own
-lazy-loaded chunk (the entry bundle stays ~183 kB). All figures come from
+lazy-loaded chunk (the entry bundle stays ~185 kB). All figures come from
 the API at their declared grain — nothing is hardcoded in the page.
 
 The **customer intelligence** page at `/customers` (Task 7.10) shows the
@@ -139,12 +139,22 @@ An offline answer always shows its provider disclosure, and the
 `/api/v1/ai/schema`. Its pure helpers live in `frontend/src/lib/ask.ts`
 and are executed by the Python suite through node's type stripping.
 
+The **graph explorer** at `/graph` (Task 9.6) renders the Phase-9 Neo4j
+knowledge graph read-only: stats plus the label and relationship pickers are
+derived from `GET /api/v1/graph/stats` at runtime (no label list is
+hardcoded in the source), followed by a label browse, node detail with its
+adjacency, and a path finder — all five ADR-049 GET endpoints, with ids
+percent-encoded for the `#` composites and bounds mirroring the server's.
+The page never sends Cypher and never issues a write; its pure helpers live
+in `frontend/src/lib/graph.ts` and are parity-pinned against
+`nexus.graph.queries` by the Python suite.
+
 **End-to-end validation** (Task 7.12) runs against a *real* server rather than
 the in-process test client: `tests/integration/test_e2e_server.py` spawns the
 production entry point (`python -m nexus.api`) on a free port and drives it
-over HTTP. It checks liveness/readiness, content negotiation, all five nav
+over HTTP. It checks liveness/readiness, content negotiation, all six nav
 routes plus a nested deep link, every asset `index.html` references, the JSON
-404s that must not be swallowed by the SPA, the 20-path OpenAPI surface, the
+404s that must not be swallowed by the SPA, the 25-path OpenAPI surface, the
 absence of CORS headers in the single-origin default, that **every endpoint
 string baked into the built bundle answers**, and — in a second,
 fail-closed (JWT) server — the full `login → JWT → RBAC` flow down to the
@@ -159,28 +169,141 @@ serving contract pinned from the Python side.
 uv python install 3.11
 uv sync
 cp .env.example .env   # then edit with your local settings
-docker compose up -d --wait   # Phase 9: start the Neo4j knowledge graph
+docker compose up -d --wait   # start the Neo4j graph + the api container (Phases 9-10)
+uv run python -m nexus.graph  # build the graph from staging.* (wipe-and-rebuild)
+uv run python -m nexus.graph query "MATCH (n:Category) RETURN n LIMIT 3"
+uv run python -m nexus.api    # API + SPA at http://127.0.0.1:8000 (see docs/API.md)
 ```
 
-Detailed setup instructions will be expanded in later phases.
+Every phase's setup step now exists: frontend development, testing and
+containerised deployment have their own sections below, and the
+**Documentation** index (next section) maps the whole `docs/` tree.
+
+## Testing (Phase 10)
+
+```bash
+uv run ruff check src tests   # lint: ruff (E,F,I,UP,B) over src/ and tests/
+uv run pytest -q              # full suite: unit, integration, e2e, doc guards
+```
+
+Integration tests talk to PostgreSQL and Neo4j and **skip honestly** when a
+service is unreachable (a documented skip, never a fabricated pass); unit
+tests need neither. The same two commands run on every push through
+[GitHub Actions](.github/workflows/ci.yml), pinned to this section by
+`tests/unit/test_ci_workflow.py`. That workflow has **not** executed in this
+development environment (no GitHub runner): its commands are the ones above,
+verified by local runs.
+
+## Deployment (Phase 10)
+
+The API + SPA ships as a container next to the Phase-9 Neo4j runtime
+(Q2 decision, Task 10.3):
+
+```bash
+docker compose build api           # build (SPA built inside; deps from uv.lock)
+docker compose up -d api           # run → http://127.0.0.1:8000
+curl http://127.0.0.1:8000/health  # {"status":"ok","artefact_present":true}
+docker compose stop api            # stop; the neo4j service is independent
+```
+
+Inside the container the warehouse is the host (`host.docker.internal`) and
+Neo4j is the sibling `neo4j` service (`bolt://neo4j:7687`); compose
+interpolates the project-root `.env`, and `.dockerignore` keeps `.env` out
+of the build context (secrets never enter an image layer). Built and
+smoke-tested in-session: `/health` 200, SPA and deep links served,
+`/health/ready` 200 against the live warehouse, `/api/v1/graph/stats` 200
+through the sibling graph — the file contract is pinned by
+`tests/unit/test_docker_deploy.py`. The image carries pyproject's full
+dependency set (6.15 GB observed); slimming it would mean splitting
+dependencies, which needs a fresh approval. Day-to-day operations —
+health probes, logging, MLflow history, artefact freshness — are documented
+in `docs/monitoring.md`.
+
+## Documentation
+
+Every document in the repository, by purpose (pinned to the files on disk by
+`tests/unit/test_docs_index.py` — a doc added or removed without updating
+this index fails the suite):
+
+**Start here**
+
+- [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) — live tracker: task log,
+  completed phases, files created/modified, known issues, outstanding work
+- [docs/ARCHITECTURE_DECISIONS.md](docs/ARCHITECTURE_DECISIONS.md) — the ADR
+  table, ADR-001…ADR-050 (single source of truth for decisions)
+- [docs/API.md](docs/API.md) — REST reference: serving, auth modes, all 25
+  endpoints, error semantics
+- [docs/monitoring.md](docs/monitoring.md) — ops runbook: health probes,
+  logging, MLflow history, artefact freshness (Phase 10)
+- [docs/demo.md](docs/demo.md) — observed live demonstration (Phase 11):
+  every command executed 2027-01-01 with its real output
+
+**Phase trackers** (audit facts, approved decisions, per-task rows)
+
+- [PHASE_6](docs/PHASE_6_TASK_BREAKDOWN.md) ·
+  [PHASE_7](docs/PHASE_7_TASK_BREAKDOWN.md) ·
+  [PHASE_8](docs/PHASE_8_TASK_BREAKDOWN.md) ·
+  [PHASE_9](docs/PHASE_9_TASK_BREAKDOWN.md) ·
+  [PHASE_10](docs/PHASE_10_TASK_BREAKDOWN.md) ·
+  [PHASE_11](docs/PHASE_11_TASK_BREAKDOWN.md)
+
+**Data and EDA (Phases 1-3)**
+
+- [docs/data_dictionary.md](docs/data_dictionary.md) — grain / PK / FK analysis
+- [docs/data_quality_report.md](docs/data_quality_report.md) — quality findings
+
+**ML and statistics (Phases 4-5)**
+
+- [docs/statistical_analysis.md](docs/statistical_analysis.md) — six
+  pre-registered business questions
+- [docs/rfm_segmentation.md](docs/rfm_segmentation.md) ·
+  [docs/demand_forecasting.md](docs/demand_forecasting.md) ·
+  [docs/customer_lifetime_value.md](docs/customer_lifetime_value.md) — model docs
+- [docs/model_explainability.md](docs/model_explainability.md) — SHAP
+- [docs/model_version_comparison.md](docs/model_version_comparison.md) —
+  MLflow registry comparison
+- [docs/training_inference_workflow.md](docs/training_inference_workflow.md) —
+  operator's command map
+
+**Decision engine (Phase 6)**
+
+- [docs/decision_framework.md](docs/decision_framework.md) — the contract
+- [docs/decision_engine_architecture.md](docs/decision_engine_architecture.md) —
+  full architecture + limitations
+- [docs/phase6_evaluation.md](docs/phase6_evaluation.md) — *generated* by the
+  evaluation step; suite-rewritten (volatile)
+- [docs/interview_technical_explanation.md](docs/interview_technical_explanation.md) —
+  interview brief
+
+**Generated reports (volatile)**
+
+- [docs/model_evaluation_report.md](docs/model_evaluation_report.md) —
+  regenerated by `nexus.evaluation.model_reports`; both volatile docs are
+  excluded from the RAG corpus by design
+
+**Elsewhere**
+
+- [powerbi/README.md](powerbi/README.md) — Power BI build, Gate A command,
+  CSV partitions
+- Root [README.md](README.md) — this file: quick start, frontend, testing,
+  deployment
 
 ## Project Status
 
-Phases 0–8 are complete (planning → EDA → warehouse → analytics/Power BI →
+Phases 0-10 are complete (planning → EDA → warehouse → analytics/Power BI →
 ML/statistics → explainability/tracking → prescriptive decision engine →
-FastAPI backend + React frontend → RAG, Text-to-SQL and LangGraph);
-Phase 9 is in progress and Phases 10–11
-are planned. The test suite
-stands at **960 passing tests** (Task 9.3; ruff clean), Power BI Gate A
+FastAPI backend + React frontend → RAG, Text-to-SQL and LangGraph →
+Neo4j knowledge graph → testing, deployment and monitoring); Phase 11 is in progress. The test suite
+stands at **1093 passing tests** (Task 11.2; ruff clean), Power BI Gate A
 validates with 0 errors. Backend coverage of `nexus.api` is **96%**
-(1,246 statements, 49 missed — measured with
+(1,359 statements, 49 missed — measured with
 `uv run pytest -q --cov=nexus.api --cov-report=term-missing`; the remainder
 is defensive branches such as the DB-down paths in the health probes).
 
 See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the live development
 tracker (task log, pending tasks, known issues), and
 [docs/ARCHITECTURE_DECISIONS.md](docs/ARCHITECTURE_DECISIONS.md) for the ADR
-table (ADR-001…ADR-047). Phase-6 deliverables:
+table (ADR-001…ADR-050). Phase-6 deliverables:
 [architecture](docs/decision_engine_architecture.md) ·
 [framework](docs/decision_framework.md) ·
 [evaluation](docs/phase6_evaluation.md) ·

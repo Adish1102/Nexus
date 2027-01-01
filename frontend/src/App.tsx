@@ -7,10 +7,12 @@ import NotFoundPage from "./pages/NotFoundPage";
 // keeps the 7.8 payload (and the build stays under the 500 kB chunk
 // warning) instead of shipping every library up front.
 // Task 8.7: the ask page joins the same route-level split.
+// Task 9.6: the graph explorer does too — it ships only when visited.
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const CustomersPage = lazy(() => import("./pages/CustomersPage"));
 const DecisionCenterPage = lazy(() => import("./pages/DecisionCenterPage"));
 const AskPage = lazy(() => import("./pages/AskPage"));
+const GraphPage = lazy(() => import("./pages/GraphPage"));
 
 /**
  * Application shell (Task 7.8, extended by 7.9): layout + router only.
@@ -31,6 +33,7 @@ export default function App() {
           <NavLink to="/customers">Customers</NavLink>
           <NavLink to="/decisions">Decisions</NavLink>
           <NavLink to="/ask">Ask</NavLink>
+          <NavLink to="/graph">Graph</NavLink>
         </nav>
       </header>
       <main className="app-main">
@@ -65,6 +68,14 @@ export default function App() {
             element={
               <Suspense fallback={<p>Loading ask…</p>}>
                 <AskPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/graph"
+            element={
+              <Suspense fallback={<p>Loading graph…</p>}>
+                <GraphPage />
               </Suspense>
             }
           />

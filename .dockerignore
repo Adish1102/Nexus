@@ -1,0 +1,41 @@
+# Build-context exclusions — Phase 10, Task 10.3.
+# The image COPYs only what the API serves at runtime (src, models, decisions,
+# the SPA rebuilt in stage 1); everything below is huge, secret, host-side or
+# rebuilt inside the image. Full-line comments only: .dockerignore does NOT
+# support trailing comments (the whole line would become a pattern).
+# Keep .env out: secrets never enter an image layer (compose injects the
+# runtime environment instead).
+.git
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+node_modules
+# rebuilt in image stage 1, never shipped from the host:
+frontend/dist
+# raw/staging CSVs: the warehouse lives on the host:
+data
+mlruns
+mlartifacts
+mlflow.db
+mlflow.db-*
+logs
+.coverage
+.coverage.*
+htmlcov
+notebooks
+# host-side suite; never runs in the container:
+tests
+# PBIP build + Gate A run on the host:
+powerbi
+# never read at runtime (RAG ships models/retrieval_index.json):
+docs
+# ETL/analytics SQL runs on the host:
+sql
+# host-side export target (standalone HTML):
+dashboards
+.env
+.env.*
+*.log

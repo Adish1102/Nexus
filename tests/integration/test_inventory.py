@@ -20,10 +20,19 @@ FORECAST_EVIDENCE = Path(__file__).resolve().parents[2] / "models" / "forecast_m
 
 @pytest.fixture(scope="module")
 def engine():
+    """Project pattern: skip when the warehouse is unreachable.
+
+    ``get_engine()`` is lazy — it builds the engine without connecting, so
+    the old try/except never fired and a dead warehouse errored the tests
+    instead of skipping them (observed in the Task-10.2 CI-parity run).
+    """
+    eng = get_engine()
     try:
-        return get_engine()
-    except Exception as exc:  # pragma: no cover - environments without a database
-        pytest.skip(f"database unavailable: {exc}")
+        with eng.connect() as conn:
+            conn.exec_driver_sql("SELECT 1")
+    except Exception as exc:  # noqa: BLE001 - any connection failure means skip
+        pytest.skip(f"PostgreSQL not reachable ({exc})")
+    return eng
 
 
 @pytest.fixture(scope="module")

@@ -33,12 +33,14 @@ import uuid
 from collections.abc import Iterator
 from pathlib import Path
 from typing import IO, Any
+from urllib.parse import quote
 
 import httpx
 import pytest
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
+from nexus import graph
 from nexus.api.app import TOKEN_ENV_VAR
 from nexus.api.core.auth import JWT_SECRET_ENV_VAR, JWT_TTL_ENV_VAR
 from nexus.api.services import users as users_service
@@ -63,6 +65,10 @@ BUNDLE_ENDPOINTS = {
     "/api/v1/customers/segments",
     "/api/v1/dashboard/overview",
     "/api/v1/decisions",
+    "/api/v1/graph/nodes",
+    "/api/v1/graph/nodes/",
+    "/api/v1/graph/path",
+    "/api/v1/graph/stats",
     "/api/v1/predictions",
     "/api/v1/recommendations",
     "/api/v1/summary",
@@ -262,8 +268,8 @@ def test_root_content_negotiation_over_http(client: httpx.Client) -> None:
 
 
 def test_every_nav_route_serves_the_spa(client: httpx.Client) -> None:
-    """Deep links are what a browser actually types — all four must be HTML."""
-    for route in ("/", "/dashboard", "/customers", "/decisions", "/ask"):
+    """Deep links are what a browser actually types — all six must be HTML."""
+    for route in ("/", "/dashboard", "/customers", "/decisions", "/ask", "/graph"):
         response = client.get(route, headers={"Accept": "text/html"})
         assert response.status_code == 200, route
         assert response.headers["content-type"].startswith("text/html"), route
@@ -309,7 +315,7 @@ def test_openapi_and_docs_are_served_without_a_token(client: httpx.Client) -> No
 
     spec = client.get("/openapi.json")
     assert spec.status_code == 200
-    assert len(spec.json()["paths"]) == 20  # 18 since 7.7, +2 in Task 8.6
+    assert len(spec.json()["paths"]) == 25  # 18 since 7.7, +2 in 8.6, +5 in Task 9.5
 
 
 def test_single_origin_default_sends_no_cors_headers(client: httpx.Client) -> None:
@@ -320,10 +326,14 @@ def test_single_origin_default_sends_no_cors_headers(client: httpx.Client) -> No
     assert "access-control-allow-origin" not in response.headers
 
 
-def test_every_endpoint_the_shipped_bundle_calls_answers(client: httpx.Client) -> None:
+def test_every_endpoint_the_shipped_bundle_calls_answers(
+    client: httpx.Client, db: Engine
+) -> None:
     """The frontend/backend contract: each endpoint string baked into the
     built JS must answer over the real server, or the page would render an
-    error state in production."""
+    error state in production. Needs the warehouse (``db`` skips honestly
+    when unreachable — several endpoints answer 503 without it, observed in
+    the Task-10.2 CI-parity run)."""
     if not ASSETS.is_dir():
         pytest.skip("frontend not built (npm run build)")
     blob = "".join(
@@ -332,7 +342,11 @@ def test_every_endpoint_the_shipped_bundle_calls_answers(client: httpx.Client) -
     found = set(re.findall(r"/(?:api/v1|health)[A-Za-z0-9_/.\\-]*", blob))
     assert found == BUNDLE_ENDPOINTS, found ^ BUNDLE_ENDPOINTS
 
-    for path in sorted(found):
+    # The graph members are prefixes of template URLs (`/nodes/${id}` …)
+    # and the browse needs `?label=`, so they are driven with observed ids
+    # and parameters in the dedicated Task-9.6 test below.
+    graph_paths = {path for path in found if path.startswith("/api/v1/graph/")}
+    for path in sorted(found - graph_paths):
         if path.endswith("/predictions"):
             response = client.post(path, json={"customer_ids": [TOP_CUSTOMER]})
         elif path.endswith("/ai/ask"):
@@ -341,6 +355,94 @@ def test_every_endpoint_the_shipped_bundle_calls_answers(client: httpx.Client) -
         else:
             response = client.get(path)
         assert response.status_code == 200, f"{path} -> {response.status_code}"
+
+
+def test_graph_endpoints_the_shipped_bundle_calls_answer(client: httpx.Client) -> None:
+    """Task 9.6: the graph strings baked into the /graph chunk, driven with
+    parameters and ids observed from the live graph (never hand-typed).
+    Skips cleanly when Neo4j is unreachable — the same posture as the other
+    Phase-9 graph modules (tracker rule 9)."""
+    if not ASSETS.is_dir():
+        pytest.skip("frontend not built (npm run build)")
+    blob = "".join(
+        path.read_text(encoding="utf-8") for path in sorted(ASSETS.glob("*.js"))
+    )
+    found = {
+        match
+        for match in re.findall(r"/(?:api/v1|health)[A-Za-z0-9_/.\\-]*", blob)
+        if match.startswith("/api/v1/graph/")
+    }
+    expected = {path for path in BUNDLE_ENDPOINTS if path.startswith("/api/v1/graph/")}
+    assert found == expected, found ^ expected
+
+    try:
+        graph.ping()
+    except graph.GraphConnectionError as exc:
+        pytest.skip(f"Neo4j not reachable — `docker compose up -d neo4j` ({exc})")
+
+    stats = client.get("/api/v1/graph/stats")
+    assert stats.status_code == 200
+    counts = stats.json()
+    assert counts["nodes"] and counts["relationships"]
+
+    # A label observed from the stats themselves — the page's pickers read
+    # the same keys at runtime (no label list exists in the frontend source).
+    label = sorted(counts["nodes"])[0]
+    browse = client.get("/api/v1/graph/nodes", params={"label": label, "limit": 5})
+    assert browse.status_code == 200
+    rows = browse.json()["nodes"]
+    assert rows, f"label {label!r} returned no nodes"
+    assert browse.json()["row_count"] <= 5
+
+    detail = client.get(
+        f"/api/v1/graph/nodes/{quote(str(rows[0]['id']), safe='')}",
+        params={"label": label},
+    )
+    assert detail.status_code == 200
+    assert detail.json()["id"] == rows[0]["id"]
+
+    # A connected pair for the path call, observed through the adjacency
+    # itself (labels are walked in sorted order until a hop is found).
+    pair: tuple[Any, Any, str] | None = None
+    for candidate_label in sorted(counts["nodes"]):
+        page = client.get(
+            "/api/v1/graph/nodes", params={"label": candidate_label, "limit": 5}
+        )
+        assert page.status_code == 200
+        for candidate in page.json()["nodes"]:
+            adj = client.get(
+                f"/api/v1/graph/nodes/{quote(str(candidate['id']), safe='')}/neighbours",
+                params={"label": candidate_label, "limit": 1},
+            )
+            assert adj.status_code == 200
+            hits = adj.json()["neighbours"]
+            if hits:
+                pair = (candidate, hits[0], candidate_label)
+                break
+        if pair is not None:
+            break
+    if pair is None:
+        pytest.skip("no adjacent pair observed in the built graph")
+    centre_row, hit, centre_label = pair
+
+    adjacency = client.get(
+        f"/api/v1/graph/nodes/{quote(str(centre_row['id']), safe='')}/neighbours",
+        params={"label": centre_label, "limit": 5},
+    )
+    assert adjacency.status_code == 200
+    assert adjacency.json()["node"]["id"] == centre_row["id"]
+
+    path_response = client.get(
+        "/api/v1/graph/path",
+        params={
+            "start": centre_row["id"],
+            "end": hit["id"],
+            "start_label": centre_label,
+            "end_label": hit["labels"][0],
+        },
+    )
+    assert path_response.status_code == 200
+    assert path_response.json()["length"] >= 1
 
 
 # ------------------------------------------------------------ auth over HTTP

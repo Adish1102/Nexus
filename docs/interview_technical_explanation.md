@@ -52,7 +52,7 @@ byte-identical artefacts, no timestamps, sha256 guards on all evidence).
 | Campaign baselines | e.g. segment-0 objective: 285/75,435 = 0.377809%, Wilson 95% CI [0.336484%, 0.424187%] |
 | Unified stream | 2,076 records, 2,073 ranked + 3 unranked population strategies |
 | Validation | S1–S6 + S9 met; S7 association-level only (ratio 1.26275); S8 coverage 13,425/13,425 · 73/73 · 3/3 |
-| Test suite | 576 tests passing (Task 6.10 baseline), ruff clean, Power BI Gate A 0 errors / 0 warnings |
+| Test suite | 1,085 tests passing (Task 10.5; was 576 at the Task 6.10 baseline), ruff clean, Power BI Gate A 0 errors / 0 warnings |
 
 ## Trade-offs I would discuss
 

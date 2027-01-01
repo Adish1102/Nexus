@@ -10,6 +10,7 @@ their original 404s, and a missing build changes nothing.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -167,7 +168,7 @@ def test_api_routes_docs_and_openapi_win_over_the_mount(tmp_path):
     assert client.get("/health").json() == {"status": "ok", "artefact_present": True}
     assert client.get("/health/ready").status_code in (200, 503)
     assert client.get("/docs").status_code == 200
-    assert len(client.get("/openapi.json").json()["paths"]) == 20
+    assert len(client.get("/openapi.json").json()["paths"]) == 25  # +5 in Task 9.5
 
 
 def test_without_a_build_the_api_behaves_exactly_as_before(tmp_path):
@@ -785,3 +786,164 @@ def test_ask_helpers_behave_as_documented_via_node(tmp_path: Path):
     assert got["excerpt"][1] == "x" * 200 + "…"
     assert got["excerpt"][2] == "x" * 10 + "…"
     assert got["cells"] == ["–", "abc", "5", "true", '{"a":1}']
+
+
+# ------------------------------------ Task 9.6 — graph explorer page
+
+
+def test_graph_route_is_registered_and_linked_in_the_nav():
+    app = _text("src/App.tsx")
+    assert 'path="/graph"' in app
+    assert "GraphPage" in app
+    assert 'to="/graph"' in app
+    assert "lazy(" in app  # shares the route-level split with the other pages
+
+
+def test_graph_page_requests_the_graph_endpoints():
+    page = _text("src/pages/GraphPage.tsx")
+    for path in ("/api/v1/graph/stats", "/api/v1/graph/nodes", "/api/v1/graph/path"):
+        assert path in page, path
+    assert "/neighbours" in page  # the adjacency GET rides the node path
+    # Rule 11 guard: graph counts and the domain vocabulary arrive from the
+    # API — neither the build totals nor any label/relationship type is
+    # typed into the page (the pickers read /graph/stats keys at runtime).
+    for anchor in ("569223", "774529"):
+        assert anchor not in page, f"hardcoded anchor {anchor!r} in GraphPage"
+    from nexus.graph.model import NODE_LABELS, REL_TYPES
+
+    for name in (*NODE_LABELS, *REL_TYPES):
+        assert f'"{name}"' not in page, f"hardcoded {name!r} in GraphPage"
+
+
+def test_graph_page_renders_overview_browse_detail_and_path():
+    page = _text("src/pages/GraphPage.tsx")
+    for token in (
+        "Overview",
+        "Browse",
+        "Node detail",
+        "Path finder",
+        "row_count",
+        "neighbours",
+        "relationship",
+        "direction",
+        "max_depth",
+        "propRows",
+        "encodeId",
+        "titleOf",
+        "sortedCounts",
+        "sortedKeys",
+        "primaryLabel",
+        "graphPath.length",
+        "Find path",
+        "Searching…",
+        "Loading nodes…",
+        "cellText",  # property rendering reuses the shared ask helper
+        "formatInt",  # counts are grouped by the shared formatter
+    ):
+        assert token in page, token
+
+
+def test_graph_page_handles_failure_states():
+    page = _text("src/pages/GraphPage.tsx")
+    # 400 guard detail, 401 token, 404 node/path, 422 bounds, 503 store down
+    for token in ("ApiError", "400", "401", "404", "422", "503"):
+        assert token in page, token
+    # the server's own detail is rendered — never reproduced client-side
+    assert "${error.message}" in page
+
+
+def test_graph_page_states_the_honesty_contract():
+    page = _text("src/pages/GraphPage.tsx")
+    assert "advice only, a human decides" in page
+    assert "never sends Cypher" in page  # no caller Cypher on this surface
+    assert "nothing is hardcoded" in page  # counts read at request time
+    assert "read-only" in page
+
+
+def test_graph_helpers_are_shared_by_the_page():
+    lib = _text("src/lib/graph.ts")
+    page = _text("src/pages/GraphPage.tsx")
+    for name in (
+        "encodeId",
+        "primaryLabel",
+        "titleOf",
+        "propRows",
+        "sortedCounts",
+        "sortedKeys",
+    ):
+        assert f"export function {name}" in lib, name
+        assert name in page, name
+    for constant in ("DEFAULT_LIMIT", "LIMIT_OPTIONS", "MAX_DEPTH"):
+        assert f"export const {constant}" in lib, constant
+        assert constant in page, constant
+
+
+def test_graph_bounds_match_the_python_query_layer():
+    """lib/graph.ts mirrors the query layer's bounds (ADR-050): the page's
+    inputs are capped by the same numbers the server enforces, so the
+    mirror cannot drift silently (the decisions class-map precedent)."""
+    from nexus.graph import queries
+
+    lib = _text("src/lib/graph.ts")
+    depth = re.search(r"export const MAX_DEPTH = (\d+);", lib)
+    assert depth is not None and int(depth.group(1)) == queries.MAX_DEPTH
+    default = re.search(r"export const DEFAULT_LIMIT = (\d+);", lib)
+    assert default is not None and int(default.group(1)) == queries.DEFAULT_LIMIT
+    options = re.search(r"export const LIMIT_OPTIONS = \[([0-9, ]+)\];", lib)
+    assert options is not None, "LIMIT_OPTIONS missing from lib/graph.ts"
+    sizes = [int(piece) for piece in options.group(1).split(",")]
+    assert max(sizes) <= queries.MAX_ROWS, "a page size exceeds the server cap"
+    assert queries.DEFAULT_LIMIT in sizes, "the server default is not offered"
+
+
+def test_built_bundle_contains_the_graph_contract():
+    assets = list((FRONTEND / "dist" / "assets").glob("*.js"))
+    if not assets:
+        pytest.skip("frontend not built yet (npm run build)")
+    bundle = "".join(path.read_text(encoding="utf-8") for path in assets)
+    assert "/api/v1/graph/stats" in bundle
+    assert "/api/v1/graph/path" in bundle
+    assert any(path.name.startswith("GraphPage-") for path in assets), (
+        "the graph page must ship as its own lazy chunk"
+    )
+
+
+@pytest.mark.skipif(NODE is None, reason="node not installed")
+def test_graph_helpers_behave_as_documented_via_node(tmp_path: Path):
+    """Cross-language check: execute lib/graph.ts with node's type stripping
+    and pin id encoding (%23), the label fallback, deterministic property
+    rows, the count orders and the mirrored bounds."""
+    runner = tmp_path / "runner.mjs"
+    runner.write_text(
+        'import { pathToFileURL } from "node:url";\n'
+        "const m = await import(pathToFileURL(process.argv[2]).href);\n"
+        "process.stdout.write(JSON.stringify({\n"
+        "  enc: [m.encodeId('a#b'), m.encodeId(12345)],\n"
+        "  label: [m.primaryLabel(['Customer', 'X']), m.primaryLabel([])],\n"
+        "  title: m.titleOf({id: 'o#1', labels: ['Order']}),\n"
+        "  rows: m.propRows({b: 2, a: null, c: [1, 'x']}),\n"
+        "  keys: m.sortedKeys({Zip: 1, Customer: 2}),\n"
+        "  counts: m.sortedCounts({A: 3, B: 9, C: 9}),\n"
+        "  bounds: [m.DEFAULT_LIMIT, m.MAX_DEPTH, m.LIMIT_OPTIONS],\n"
+        "}));\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    proc = subprocess.run(
+        [NODE, str(runner), str((FRONTEND / "src/lib/graph.ts").resolve())],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",  # node writes UTF-8; locale decoding is cp1252 here
+        timeout=60,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    got = json.loads(proc.stdout)
+    assert got["enc"] == ["a%23b", "12345"]  # `#` must travel as %23 (ADR-049)
+    assert got["label"] == ["Customer", "node"]
+    assert got["title"] == "Order o#1"
+    # properties render in key order; null stays null for cellText
+    assert got["rows"] == [["a", None], ["b", 2], ["c", [1, "x"]]]
+    assert got["keys"] == ["Customer", "Zip"]
+    assert got["counts"] == [["B", 9], ["C", 9], ["A", 3]]
+    assert got["bounds"] == [100, 6, [25, 100, 250, 500]]

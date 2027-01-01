@@ -52,7 +52,10 @@ def ro() -> Engine:
 
 
 @pytest.fixture(scope="module")
-def catalog() -> SchemaCatalog:
+def catalog(ro: Engine) -> SchemaCatalog:
+    """Refreshing reads the warehouse through ``nexus_readonly`` (``_build``
+    uses ``get_readonly_engine()``) — the ``ro`` probe skips honestly when
+    the role or warehouse is unreachable (Task-10.2 CI-parity run)."""
     return schema_catalog(refresh=True)
 
 

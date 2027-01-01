@@ -31,226 +31,226 @@
         "cohort": "test",
         "n": 33847
       },
-      "expected_value": -0.21888466429611428,
-      "additivity_max_abs_error": 2.6645352591003757e-15,
+      "expected_value": -0.2188846642961142,
+      "additivity_max_abs_error": 3.552713678800501e-15,
       "global_importance": [
         {
           "feature": "recency_days",
           "mean_abs_shap": 1.2698331968001504,
           "mean_signed_shap": 1.2698331968001504,
-          "share": 0.3678247958975525
+          "share": 0.3678247958975543
         },
         {
           "feature": "tenure_days",
-          "mean_abs_shap": 0.7991255684862375,
-          "mean_signed_shap": -0.7991255684862375,
-          "share": 0.23147780343564817
+          "mean_abs_shap": 0.799125568486226,
+          "mean_signed_shap": -0.799125568486226,
+          "share": 0.23147780343564592
         },
         {
           "feature": "monetary_mean",
-          "mean_abs_shap": 0.22681258556759715,
-          "mean_signed_shap": 0.024648544844856558,
+          "mean_abs_shap": 0.22681258556759606,
+          "mean_signed_shap": 0.024648544844856554,
           "share": 0.06569941091761172
         },
         {
           "feature": "state_other",
           "mean_abs_shap": 0.18693547913652334,
-          "mean_signed_shap": -0.011221222383573889,
-          "share": 0.054148454011652705
+          "mean_signed_shap": -0.011221222383573815,
+          "share": 0.05414845401165296
         },
         {
           "feature": "monetary_total",
-          "mean_abs_shap": 0.16832062941771378,
-          "mean_signed_shap": -0.01637325735565031,
-          "share": 0.048756404634034856
+          "mean_abs_shap": 0.16832062941771228,
+          "mean_signed_shap": -0.016373257355650275,
+          "share": 0.048756404634034654
         },
         {
           "feature": "avg_payment_installments",
           "mean_abs_shap": 0.14445465349036596,
-          "mean_signed_shap": -0.018459319918114718,
-          "share": 0.04184329372585138
+          "mean_signed_shap": -0.01845931991811474,
+          "share": 0.04184329372585158
         },
         {
           "feature": "monetary_max",
-          "mean_abs_shap": 0.11686494941779163,
-          "mean_signed_shap": 0.011967009425334196,
-          "share": 0.03385155331857514
+          "mean_abs_shap": 0.11686494941779112,
+          "mean_signed_shap": 0.01196700942533413,
+          "share": 0.03385155331857515
         },
         {
           "feature": "n_items_total",
-          "mean_abs_shap": 0.08529913162620263,
-          "mean_signed_shap": -0.0014687594892849164,
-          "share": 0.024708076430596224
+          "mean_abs_shap": 0.08529913162620262,
+          "mean_signed_shap": -0.001468759489284888,
+          "share": 0.024708076430596335
         },
         {
           "feature": "state_SP",
-          "mean_abs_shap": 0.07294044328552542,
-          "mean_signed_shap": -0.011745887831578854,
-          "share": 0.02112821095855935
+          "mean_abs_shap": 0.07294044328552543,
+          "mean_signed_shap": -0.011745887831578823,
+          "share": 0.021128210958559455
         },
         {
           "feature": "state_RS",
-          "mean_abs_shap": 0.06732347656916444,
-          "mean_signed_shap": -0.004456533567527935,
-          "share": 0.019501178651312165
+          "mean_abs_shap": 0.06732347656916446,
+          "mean_signed_shap": -0.004456533567527876,
+          "share": 0.019501178651312262
         },
         {
           "feature": "state_PR",
           "mean_abs_shap": 0.06189641688925868,
-          "mean_signed_shap": -0.010076026837185432,
-          "share": 0.017929155550864474
+          "mean_signed_shap": -0.010076026837185415,
+          "share": 0.01792915555086456
         },
         {
           "feature": "avg_delivery_days",
-          "mean_abs_shap": 0.05984171773836613,
-          "mean_signed_shap": 0.01676813667318754,
-          "share": 0.017333983446597246
+          "mean_abs_shap": 0.059841717738365746,
+          "mean_signed_shap": 0.016768136673187405,
+          "share": 0.017333983446597218
         },
         {
           "feature": "state_RJ",
-          "mean_abs_shap": 0.047113692719078545,
-          "mean_signed_shap": 0.0009881560488696959,
-          "share": 0.013647134483524176
+          "mean_abs_shap": 0.047113692719078594,
+          "mean_signed_shap": 0.0009881560488694393,
+          "share": 0.013647134483524254
         },
         {
           "feature": "share_orders_late",
-          "mean_abs_shap": 0.041409438019009405,
-          "mean_signed_shap": -0.022618476664739495,
-          "share": 0.011994818001258827
+          "mean_abs_shap": 0.041409438019009384,
+          "mean_signed_shap": -0.022618476664739453,
+          "share": 0.011994818001258878
         },
         {
           "feature": "share_orders_weekend",
           "mean_abs_shap": 0.028287654262527624,
-          "mean_signed_shap": 0.0029797915995054256,
-          "share": 0.008193911359187993
+          "mean_signed_shap": 0.002979791599505425,
+          "share": 0.008193911359188032
         },
         {
           "feature": "has_delivered_order",
-          "mean_abs_shap": 0.019279461561347952,
-          "mean_signed_shap": -0.015807454809368196,
-          "share": 0.005584563414854237
+          "mean_abs_shap": 0.019279461561347966,
+          "mean_signed_shap": -0.01580745480936821,
+          "share": 0.005584563414854267
         },
         {
           "feature": "state_SC",
-          "mean_abs_shap": 0.017861617742114203,
-          "mean_signed_shap": -0.005546948926504784,
-          "share": 0.005173865289511134
+          "mean_abs_shap": 0.017861617742114186,
+          "mean_signed_shap": -0.00554694892650473,
+          "share": 0.005173865289511154
         },
         {
           "feature": "frequency_orders",
-          "mean_abs_shap": 0.014170003800410213,
-          "mean_signed_shap": 0.0003240324518439281,
-          "share": 0.004104538114838496
+          "mean_abs_shap": 0.014170003800410216,
+          "mean_signed_shap": 0.00032403245184396267,
+          "share": 0.004104538114838517
         },
         {
           "feature": "state_MG",
-          "mean_abs_shap": 0.01369857386260128,
-          "mean_signed_shap": -0.005904937576338398,
-          "share": 0.003967981895414145
+          "mean_abs_shap": 0.013698573862600335,
+          "mean_signed_shap": -0.005904937576337183,
+          "share": 0.00396798189541389
         },
         {
           "feature": "n_distinct_sellers",
-          "mean_abs_shap": 0.006500471410304196,
-          "mean_signed_shap": -0.003061966926980215,
-          "share": 0.0018829516945675845
+          "mean_abs_shap": 0.006500471410303911,
+          "mean_signed_shap": -0.0030619669269802124,
+          "share": 0.001882951694567511
         },
         {
           "feature": "n_distinct_categories",
-          "mean_abs_shap": 0.004308147837887591,
-          "mean_signed_shap": -0.004308147837887591,
-          "share": 0.0012479147679873427
+          "mean_abs_shap": 0.004308147837887589,
+          "mean_signed_shap": -0.004308147837887589,
+          "share": 0.0012479147679873481
         }
       ],
       "local_examples": [
         {
           "customer_id": "eae0a83d752b1dd32697e0e7b4221656",
-          "p_reorder": 0.98497450573237,
+          "p_reorder": 0.9849745057323698,
           "contributions": [
             {
               "feature": "n_items_total",
               "value": 15.0,
-              "shap": 3.90665496141227
+              "shap": 3.906654961412266
             },
             {
               "feature": "monetary_total",
               "value": 2783.01,
-              "shap": 3.7877818289270326
+              "shap": 3.7877818289269953
             },
             {
               "feature": "monetary_mean",
               "value": 1391.505,
-              "shap": -2.438232246125699
+              "shap": -2.4382322461256853
             },
             {
               "feature": "monetary_max",
               "value": 1988.53,
-              "shap": -1.8631417380996251
+              "shap": -1.8631417380996156
             },
             {
               "feature": "recency_days",
               "value": 37.0,
-              "shap": 1.454622692011721
+              "shap": 1.45462269201172
             },
             {
               "feature": "tenure_days",
               "value": 119.0,
-              "shap": -0.6725048780008578
+              "shap": -0.6725048780008558
             },
             {
               "feature": "state_other",
               "value": 1.0,
-              "shap": -0.528027859891948
+              "shap": -0.5280278598919458
             },
             {
               "feature": "avg_payment_installments",
               "value": 8.0,
-              "shap": 0.35294852185017367
+              "shap": 0.35294852185017334
             }
           ]
         },
         {
           "customer_id": "89be58cbdd6ef318e3ed93fdb22be178",
-          "p_reorder": 0.97652941664076,
+          "p_reorder": 0.9765294166407598,
           "contributions": [
             {
               "feature": "n_items_total",
               "value": 10.0,
-              "shap": 2.494270665890842
+              "shap": 2.494270665890839
             },
             {
               "feature": "recency_days",
               "value": 66.0,
-              "shap": 1.3174164533766912
+              "shap": 1.3174164533766903
             },
             {
               "feature": "tenure_days",
               "value": 123.0,
-              "shap": -0.6605942315009533
+              "shap": -0.6605942315009513
             },
             {
               "feature": "frequency_orders",
               "value": 2.0,
-              "shap": 0.34604558498390214
+              "shap": 0.34604558498390386
             },
             {
               "feature": "monetary_total",
               "value": 382.0,
-              "shap": 0.30260565653135585
+              "shap": 0.30260565653135285
             },
             {
               "feature": "state_other",
               "value": 0.0,
-              "shap": 0.10815028455618216
+              "shap": 0.10815028455618171
             },
             {
               "feature": "avg_payment_installments",
               "value": 4.5,
-              "shap": 0.105389438388128
+              "shap": 0.1053894383881279
             },
             {
               "feature": "state_SP",
               "value": 1.0,
-              "shap": 0.07127992698908674
+              "shap": 0.0712799269890877
             }
           ]
         },
@@ -261,42 +261,42 @@
             {
               "feature": "n_items_total",
               "value": 14.0,
-              "shap": 3.6241781023079844
+              "shap": 3.6241781023079804
             },
             {
               "feature": "recency_days",
               "value": 99.0,
-              "shap": 1.1612852163092435
+              "shap": 1.1612852163092429
             },
             {
               "feature": "tenure_days",
               "value": 99.0,
-              "shap": -0.7320581105003804
+              "shap": -0.7320581105003782
             },
             {
               "feature": "monetary_mean",
               "value": 528.78,
-              "shap": -0.7140896227196214
+              "shap": -0.7140896227196174
             },
             {
               "feature": "monetary_total",
               "value": 528.78,
-              "shap": 0.5156635607401002
+              "shap": 0.5156635607400951
             },
             {
               "feature": "monetary_max",
               "value": 528.78,
-              "shap": -0.3662114466180054
+              "shap": -0.36621144661800353
             },
             {
               "feature": "avg_payment_installments",
               "value": 6.0,
-              "shap": 0.21148618844329042
+              "shap": 0.21148618844329023
             },
             {
               "feature": "state_other",
               "value": 0.0,
-              "shap": 0.10815028455618216
+              "shap": 0.10815028455618171
             }
           ]
         },
@@ -307,88 +307,88 @@
             {
               "feature": "n_items_total",
               "value": 12.0,
-              "shap": 3.059224384099413
+              "shap": 3.05922438409941
             },
             {
               "feature": "recency_days",
               "value": 18.0,
-              "shap": 1.544516434565706
+              "shap": 1.5445164345657052
             },
             {
               "feature": "tenure_days",
               "value": 18.0,
-              "shap": -0.9732487021234465
+              "shap": -0.9732487021234436
             },
             {
               "feature": "avg_payment_installments",
               "value": 7.0,
-              "shap": 0.2822173551467321
+              "shap": 0.2822173551467318
             },
             {
               "feature": "monetary_mean",
               "value": 302.52,
-              "shap": -0.261912497944219
+              "shap": -0.26191249794421756
             },
             {
               "feature": "monetary_total",
               "value": 302.52,
-              "shap": 0.18723679002017582
+              "shap": 0.187236790020174
             },
             {
               "feature": "monetary_max",
               "value": 302.52,
-              "shap": -0.13418853327624744
+              "shap": -0.13418853327624675
             },
             {
               "feature": "state_other",
               "value": 0.0,
-              "shap": 0.10815028455618216
+              "shap": 0.10815028455618171
             }
           ]
         },
         {
           "customer_id": "4644f1b187e390a08b4c66fb16c91364",
-          "p_reorder": 0.9679791528705282,
+          "p_reorder": 0.967979152870528,
           "contributions": [
             {
               "feature": "n_items_total",
               "value": 12.0,
-              "shap": 3.059224384099413
+              "shap": 3.05922438409941
             },
             {
               "feature": "monetary_total",
               "value": 1219.32,
-              "shap": 1.5180140524440535
+              "shap": 1.5180140524440389
             },
             {
               "feature": "recency_days",
               "value": 76.0,
-              "shap": 1.2701039572956463
+              "shap": 1.2701039572956456
             },
             {
               "feature": "monetary_mean",
               "value": 609.66,
-              "shap": -0.8757270568742866
+              "shap": -0.8757270568742818
             },
             {
               "feature": "tenure_days",
               "value": 76.0,
-              "shap": -0.8005443278748312
+              "shap": -0.8005443278748288
             },
             {
               "feature": "monetary_max",
               "value": 609.66,
-              "shap": -0.44915148564868423
+              "shap": -0.4491514856486819
             },
             {
               "feature": "frequency_orders",
               "value": 2.0,
-              "shap": 0.34604558498390214
+              "shap": 0.34604558498390386
             },
             {
               "feature": "state_SC",
               "value": 1.0,
-              "shap": -0.3134136693167996
+              "shap": -0.31341366931679715
             }
           ]
         }
@@ -425,134 +425,134 @@
         "cohort": "test",
         "n": 33847
       },
-      "expected_value": -0.21888466429611428,
-      "additivity_max_abs_error": 2.6645352591003757e-15,
+      "expected_value": -0.2188846642961142,
+      "additivity_max_abs_error": 3.552713678800501e-15,
       "global_importance": [
         {
           "feature": "recency_days",
           "mean_abs_shap": 1.2698331968001504,
           "mean_signed_shap": 1.2698331968001504,
-          "share": 0.3678247958975525
+          "share": 0.3678247958975543
         },
         {
           "feature": "tenure_days",
-          "mean_abs_shap": 0.7991255684862375,
-          "mean_signed_shap": -0.7991255684862375,
-          "share": 0.23147780343564817
+          "mean_abs_shap": 0.799125568486226,
+          "mean_signed_shap": -0.799125568486226,
+          "share": 0.23147780343564592
         },
         {
           "feature": "monetary_mean",
-          "mean_abs_shap": 0.22681258556759715,
-          "mean_signed_shap": 0.024648544844856558,
+          "mean_abs_shap": 0.22681258556759606,
+          "mean_signed_shap": 0.024648544844856554,
           "share": 0.06569941091761172
         },
         {
           "feature": "state_other",
           "mean_abs_shap": 0.18693547913652334,
-          "mean_signed_shap": -0.011221222383573889,
-          "share": 0.054148454011652705
+          "mean_signed_shap": -0.011221222383573815,
+          "share": 0.05414845401165296
         },
         {
           "feature": "monetary_total",
-          "mean_abs_shap": 0.16832062941771378,
-          "mean_signed_shap": -0.01637325735565031,
-          "share": 0.048756404634034856
+          "mean_abs_shap": 0.16832062941771228,
+          "mean_signed_shap": -0.016373257355650275,
+          "share": 0.048756404634034654
         },
         {
           "feature": "avg_payment_installments",
           "mean_abs_shap": 0.14445465349036596,
-          "mean_signed_shap": -0.018459319918114718,
-          "share": 0.04184329372585138
+          "mean_signed_shap": -0.01845931991811474,
+          "share": 0.04184329372585158
         },
         {
           "feature": "monetary_max",
-          "mean_abs_shap": 0.11686494941779163,
-          "mean_signed_shap": 0.011967009425334196,
-          "share": 0.03385155331857514
+          "mean_abs_shap": 0.11686494941779112,
+          "mean_signed_shap": 0.01196700942533413,
+          "share": 0.03385155331857515
         },
         {
           "feature": "n_items_total",
-          "mean_abs_shap": 0.08529913162620263,
-          "mean_signed_shap": -0.0014687594892849164,
-          "share": 0.024708076430596224
+          "mean_abs_shap": 0.08529913162620262,
+          "mean_signed_shap": -0.001468759489284888,
+          "share": 0.024708076430596335
         },
         {
           "feature": "state_SP",
-          "mean_abs_shap": 0.07294044328552542,
-          "mean_signed_shap": -0.011745887831578854,
-          "share": 0.02112821095855935
+          "mean_abs_shap": 0.07294044328552543,
+          "mean_signed_shap": -0.011745887831578823,
+          "share": 0.021128210958559455
         },
         {
           "feature": "state_RS",
-          "mean_abs_shap": 0.06732347656916444,
-          "mean_signed_shap": -0.004456533567527935,
-          "share": 0.019501178651312165
+          "mean_abs_shap": 0.06732347656916446,
+          "mean_signed_shap": -0.004456533567527876,
+          "share": 0.019501178651312262
         },
         {
           "feature": "state_PR",
           "mean_abs_shap": 0.06189641688925868,
-          "mean_signed_shap": -0.010076026837185432,
-          "share": 0.017929155550864474
+          "mean_signed_shap": -0.010076026837185415,
+          "share": 0.01792915555086456
         },
         {
           "feature": "avg_delivery_days",
-          "mean_abs_shap": 0.05984171773836613,
-          "mean_signed_shap": 0.01676813667318754,
-          "share": 0.017333983446597246
+          "mean_abs_shap": 0.059841717738365746,
+          "mean_signed_shap": 0.016768136673187405,
+          "share": 0.017333983446597218
         },
         {
           "feature": "state_RJ",
-          "mean_abs_shap": 0.047113692719078545,
-          "mean_signed_shap": 0.0009881560488696959,
-          "share": 0.013647134483524176
+          "mean_abs_shap": 0.047113692719078594,
+          "mean_signed_shap": 0.0009881560488694393,
+          "share": 0.013647134483524254
         },
         {
           "feature": "share_orders_late",
-          "mean_abs_shap": 0.041409438019009405,
-          "mean_signed_shap": -0.022618476664739495,
-          "share": 0.011994818001258827
+          "mean_abs_shap": 0.041409438019009384,
+          "mean_signed_shap": -0.022618476664739453,
+          "share": 0.011994818001258878
         },
         {
           "feature": "share_orders_weekend",
           "mean_abs_shap": 0.028287654262527624,
-          "mean_signed_shap": 0.0029797915995054256,
-          "share": 0.008193911359187993
+          "mean_signed_shap": 0.002979791599505425,
+          "share": 0.008193911359188032
         },
         {
           "feature": "has_delivered_order",
-          "mean_abs_shap": 0.019279461561347952,
-          "mean_signed_shap": -0.015807454809368196,
-          "share": 0.005584563414854237
+          "mean_abs_shap": 0.019279461561347966,
+          "mean_signed_shap": -0.01580745480936821,
+          "share": 0.005584563414854267
         },
         {
           "feature": "state_SC",
-          "mean_abs_shap": 0.017861617742114203,
-          "mean_signed_shap": -0.005546948926504784,
-          "share": 0.005173865289511134
+          "mean_abs_shap": 0.017861617742114186,
+          "mean_signed_shap": -0.00554694892650473,
+          "share": 0.005173865289511154
         },
         {
           "feature": "frequency_orders",
-          "mean_abs_shap": 0.014170003800410213,
-          "mean_signed_shap": 0.0003240324518439281,
-          "share": 0.004104538114838496
+          "mean_abs_shap": 0.014170003800410216,
+          "mean_signed_shap": 0.00032403245184396267,
+          "share": 0.004104538114838517
         },
         {
           "feature": "state_MG",
-          "mean_abs_shap": 0.01369857386260128,
-          "mean_signed_shap": -0.005904937576338398,
-          "share": 0.003967981895414145
+          "mean_abs_shap": 0.013698573862600335,
+          "mean_signed_shap": -0.005904937576337183,
+          "share": 0.00396798189541389
         },
         {
           "feature": "n_distinct_sellers",
-          "mean_abs_shap": 0.006500471410304196,
-          "mean_signed_shap": -0.003061966926980215,
-          "share": 0.0018829516945675845
+          "mean_abs_shap": 0.006500471410303911,
+          "mean_signed_shap": -0.0030619669269802124,
+          "share": 0.001882951694567511
         },
         {
           "feature": "n_distinct_categories",
-          "mean_abs_shap": 0.004308147837887591,
-          "mean_signed_shap": -0.004308147837887591,
-          "share": 0.0012479147679873427
+          "mean_abs_shap": 0.004308147837887589,
+          "mean_signed_shap": -0.004308147837887589,
+          "share": 0.0012479147679873481
         }
       ],
       "figures": {
@@ -718,49 +718,49 @@
       "local_examples": [
         {
           "customer_id": "eae0a83d752b1dd32697e0e7b4221656",
-          "combined_score_brl": 7.57295739330526,
-          "p_reorder_calibrated": 0.049391979966941,
+          "combined_score_brl": 7.572957393305192,
+          "p_reorder_calibrated": 0.04939197996694056,
           "value_pred_brl": 153.32362457172167,
           "propensity_contributions": [
             {
               "feature": "n_items_total",
               "value": 15.0,
-              "shap": 3.90665496141227
+              "shap": 3.906654961412266
             },
             {
               "feature": "monetary_total",
               "value": 2783.01,
-              "shap": 3.7877818289270326
+              "shap": 3.7877818289269953
             },
             {
               "feature": "monetary_mean",
               "value": 1391.505,
-              "shap": -2.438232246125699
+              "shap": -2.4382322461256853
             },
             {
               "feature": "monetary_max",
               "value": 1988.53,
-              "shap": -1.8631417380996251
+              "shap": -1.8631417380996156
             },
             {
               "feature": "recency_days",
               "value": 37.0,
-              "shap": 1.454622692011721
+              "shap": 1.45462269201172
             },
             {
               "feature": "tenure_days",
               "value": 119.0,
-              "shap": -0.6725048780008578
+              "shap": -0.6725048780008558
             },
             {
               "feature": "state_other",
               "value": 1.0,
-              "shap": -0.528027859891948
+              "shap": -0.5280278598919458
             },
             {
               "feature": "avg_payment_installments",
               "value": 8.0,
-              "shap": 0.35294852185017367
+              "shap": 0.35294852185017334
             }
           ],
           "value_contributions": [
@@ -808,49 +808,49 @@
         },
         {
           "customer_id": "a3dc27d87234f862d7e61a0148c77fa9",
-          "combined_score_brl": 5.926054076692352,
-          "p_reorder_calibrated": 0.029706045782509554,
+          "combined_score_brl": 5.9260540766923295,
+          "p_reorder_calibrated": 0.029706045782509443,
           "value_pred_brl": 199.48983180324586,
           "propensity_contributions": [
             {
               "feature": "n_items_total",
               "value": 11.0,
-              "shap": 2.7767475249951277
+              "shap": 2.7767475249951246
             },
             {
               "feature": "recency_days",
               "value": 48.0,
-              "shap": 1.4025789463225717
+              "shap": 1.4025789463225709
             },
             {
               "feature": "tenure_days",
               "value": 97.0,
-              "shap": -0.7380134337503326
+              "shap": -0.7380134337503303
             },
             {
               "feature": "frequency_orders",
               "value": 3.0,
-              "shap": 0.6991533247633942
+              "shap": 0.6991533247633976
             },
             {
               "feature": "monetary_total",
               "value": 628.63,
-              "shap": 0.6606004168188788
+              "shap": 0.6606004168188723
             },
             {
               "feature": "n_distinct_sellers",
               "value": 4.0,
-              "shap": -0.5274263438239797
+              "shap": -0.527426343823979
             },
             {
               "feature": "monetary_max",
               "value": 457.2,
-              "shap": -0.29280828151147736
+              "shap": -0.29280828151147587
             },
             {
               "feature": "n_distinct_categories",
               "value": 2.0,
-              "shap": -0.2715416757336723
+              "shap": -0.2715416757336715
             }
           ],
           "value_contributions": [
@@ -898,49 +898,49 @@
         },
         {
           "customer_id": "64df076fb557552498049bb07ed1cd5f",
-          "combined_score_brl": 5.587642258200148,
-          "p_reorder_calibrated": 0.027072105991489973,
+          "combined_score_brl": 5.587642258200128,
+          "p_reorder_calibrated": 0.027072105991489875,
           "value_pred_brl": 206.39850700778894,
           "propensity_contributions": [
             {
               "feature": "n_items_total",
               "value": 8.0,
-              "shap": 1.929316947682271
+              "shap": 1.929316947682269
             },
             {
               "feature": "recency_days",
               "value": 21.0,
-              "shap": 1.5303226857413925
+              "shap": 1.5303226857413916
             },
             {
               "feature": "tenure_days",
               "value": 36.0,
-              "shap": -0.9196507928738763
+              "shap": -0.9196507928738735
             },
             {
               "feature": "frequency_orders",
               "value": 3.0,
-              "shap": 0.6991533247633942
+              "shap": 0.6991533247633976
             },
             {
               "feature": "monetary_total",
               "value": 554.24,
-              "shap": 0.5526199188348994
+              "shap": 0.552619918834894
             },
             {
               "feature": "n_distinct_categories",
               "value": 2.0,
-              "shap": -0.2715416757336723
+              "shap": -0.2715416757336715
             },
             {
               "feature": "state_RJ",
               "value": 1.0,
-              "shap": 0.1931778921748071
+              "shap": 0.19317789217480907
             },
             {
               "feature": "avg_payment_installments",
               "value": 1.0,
-              "shap": -0.14216964507391766
+              "shap": -0.14216964507391752
             }
           ],
           "value_contributions": [
@@ -988,49 +988,49 @@
         },
         {
           "customer_id": "b2bd387fdc3cf05931f0f897d607dc88",
-          "combined_score_brl": 5.544049359824635,
-          "p_reorder_calibrated": 0.027791137571827003,
+          "combined_score_brl": 5.544049359824624,
+          "p_reorder_calibrated": 0.027791137571826944,
           "value_pred_brl": 199.48983180324586,
           "propensity_contributions": [
             {
               "feature": "n_items_total",
               "value": 7.0,
-              "shap": 1.6468400885779853
+              "shap": 1.6468400885779835
             },
             {
               "feature": "recency_days",
               "value": 87.0,
-              "shap": 1.2180602116064971
+              "shap": 1.2180602116064965
             },
             {
               "feature": "frequency_orders",
               "value": 4.0,
-              "shap": 1.0522610645428863
+              "shap": 1.0522610645428914
             },
             {
               "feature": "tenure_days",
               "value": 93.0,
-              "shap": -0.749924080250237
+              "shap": -0.7499240802502348
             },
             {
               "feature": "monetary_total",
               "value": 638.77,
-              "shap": 0.6753190920380957
+              "shap": 0.6753190920380892
             },
             {
               "feature": "n_distinct_sellers",
               "value": 3.0,
-              "shap": -0.3510295733142875
+              "shap": -0.3510295733142871
             },
             {
               "feature": "avg_payment_installments",
               "value": 1.0,
-              "shap": -0.14216964507391766
+              "shap": -0.14216964507391752
             },
             {
               "feature": "state_other",
               "value": 0.0,
-              "shap": 0.10815028455618216
+              "shap": 0.10815028455618171
             }
           ],
           "value_contributions": [
@@ -1078,49 +1078,49 @@
         },
         {
           "customer_id": "33176de67c05eeed870fd49f234387a0",
-          "combined_score_brl": 5.480154446494213,
-          "p_reorder_calibrated": 0.02655132794292648,
+          "combined_score_brl": 5.480154446494216,
+          "p_reorder_calibrated": 0.02655132794292649,
           "value_pred_brl": 206.39850700778894,
           "propensity_contributions": [
             {
               "feature": "n_items_total",
               "value": 9.0,
-              "shap": 2.2117938067865563
+              "shap": 2.211793806786554
             },
             {
               "feature": "recency_days",
               "value": 98.0,
-              "shap": 1.166016465917348
+              "shap": 1.1660164659173473
             },
             {
               "feature": "monetary_total",
               "value": 965.07,
-              "shap": 1.1489585125539241
+              "shap": 1.1489585125539128
             },
             {
               "feature": "tenure_days",
               "value": 98.0,
-              "shap": -0.7350357721253564
+              "shap": -0.7350357721253542
             },
             {
               "feature": "monetary_mean",
               "value": 482.535,
-              "shap": -0.6216697025603425
+              "shap": -0.621669702560339
             },
             {
               "feature": "state_RS",
               "value": 1.0,
-              "shap": 0.593710217571535
+              "shap": 0.5937102175715382
             },
             {
               "feature": "monetary_max",
               "value": 534.32,
-              "shap": -0.37189255215991895
+              "shap": -0.371892552159917
             },
             {
               "feature": "frequency_orders",
               "value": 2.0,
-              "shap": 0.34604558498390214
+              "shap": 0.34604558498390386
             }
           ],
           "value_contributions": [
@@ -1510,7 +1510,7 @@
             },
             {
               "feature": "log1p_frequency",
-              "mean_share": 1.2896918881733207e-28
+              "mean_share": 1.289691888173321e-28
             }
           ]
         },
@@ -1539,7 +1539,7 @@
           "cluster": 0,
           "segment_name": "Recent \u00b7 Low-value",
           "customer_id": "8abea240aa98aa623bf8b33682aa689d",
-          "distance_to_centroid": 6.517158497946565e-05,
+          "distance_to_centroid": 6.517158497946561e-05,
           "raw_rfm": {
             "recency_days": 196,
             "frequency_orders": 1,
@@ -1549,17 +1549,17 @@
             {
               "feature": "recency_days",
               "value": -0.0009125559569108007,
-              "share": 0.3730508079284543
+              "share": 0.3730508079284545
             },
             {
               "feature": "log1p_frequency",
               "value": -0.17178744671010965,
-              "share": 4.403082387582487e-25
+              "share": 4.40308238758249e-25
             },
             {
               "feature": "log1p_monetary",
               "value": -0.019503780039868458,
-              "share": 0.6269491920715458
+              "share": 0.6269491920715455
             }
           ]
         },
@@ -1587,7 +1587,7 @@
             {
               "feature": "log1p_monetary",
               "value": 0.8305047827602567,
-              "share": 0.0003613691004303066
+              "share": 0.00036136910043029554
             }
           ]
         }

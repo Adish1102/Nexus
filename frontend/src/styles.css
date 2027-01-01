@@ -225,7 +225,8 @@ textarea {
   gap: 0.2rem;
 }
 
-.filters select {
+.filters select,
+.filters input {
   min-width: 11rem;
   border: 1px solid #c9d3e2;
   border-radius: 6px;

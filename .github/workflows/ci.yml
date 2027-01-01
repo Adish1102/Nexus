@@ -1,0 +1,49 @@
+# NEXUS CI — Phase 10, Task 10.2 (user-approved Q1 decision).
+#
+# Honesty note (Rule 11): this workflow has NEVER executed in the development
+# environment (there is no GitHub runner here). What was validated in-session:
+#   - tests/unit/test_ci_workflow.py parses this file and pins its commands
+#     to README's "Testing" section and to pyproject's requires-python;
+#   - every command below was run locally and observed green.
+#
+# Design: NO service containers. A fresh clone ships no warehouse schema, no
+# raw data and no Neo4j graph, so a PostgreSQL/Neo4j service in CI would
+# produce confusing failures instead of the suite's designed honest skips.
+# Therefore:
+#   - integration tests skip with their documented messages when a service is
+#     unreachable (a skip, never a fabricated pass);
+#   - the SPA is built first so the bundle-contract guards run against a real
+#     frontend/dist instead of skipping (frontend/dist/ is git-ignored).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"  # pyproject pins requires-python to 3.11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"  # node the suite was validated with locally
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build the SPA (bundle-contract guards need frontend/dist)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Lint (README "Testing" section)
+        run: uv run ruff check src tests
+
+      - name: Test (README "Testing" section)
+        run: uv run pytest -q

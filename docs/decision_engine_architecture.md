@@ -366,7 +366,8 @@ uv run ruff check src/nexus/prescriptive src/nexus/api tests/unit/test_decision_
 uv run python -m nexus.api --host 127.0.0.1 --port 8000     # GET /health, /api/v1/summary
 ```
 
-The full suite (564 tests as of Task 6.9) retrains the models, so always run
+The full suite (1,085 tests as of Task 10.5; 564 at Task 6.9) retrains the
+models, so always run
 the regeneration chain above afterwards; business numbers are byte-stable
 across this cycle (proven by the guards).
 
@@ -383,5 +384,5 @@ across this cycle (proven by the guards).
 - **Snapshot world:** one marketplace, 2016–2018 — recommendations describe
   that population, not today's business.
 - **Outstanding:** Gate B (TabularEditor) and Gate C (Power BI Desktop smoke
-  of the Decision Center page) pending a human session; Phase 9 in progress; Phases 10–11 not started; repo state
+  of the Decision Center page) pending a human session; Phase 9 complete; Phase 10 complete; Phase 11 in progress; repo state
   tracked in `docs/PROJECT_STATUS.md`.

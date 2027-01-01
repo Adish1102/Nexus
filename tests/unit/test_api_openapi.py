@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 from nexus.api import create_app
 from nexus.api.app import _ERROR_RESPONSES, _OPEN_PATHS
 
-# The complete Task 6.7–8.6 surface (exact — not a subset guard: the
+# The complete Task 6.7–9.5 surface (exact — not a subset guard: the
 # foundation test already pins "old endpoints stay", this pins "no
 # undocumented drift in either direction").
 EXPECTED_PATHS = {
@@ -42,6 +42,11 @@ EXPECTED_PATHS = {
     "/api/v1/decisions/{engine}",
     "/api/v1/ai/ask",
     "/api/v1/ai/schema",
+    "/api/v1/graph/stats",
+    "/api/v1/graph/nodes",
+    "/api/v1/graph/nodes/{node_id}",
+    "/api/v1/graph/nodes/{node_id}/neighbours",
+    "/api/v1/graph/path",
 }
 
 EXPECTED_TAGS = {
@@ -52,6 +57,7 @@ EXPECTED_TAGS = {
     "inference",
     "decisions",
     "ai",
+    "graph",
 }
 
 # Endpoints that legitimately never return 401 (liveness) or 503 (no
@@ -62,6 +68,9 @@ LOOKUP_PATHS = {
     "/api/v1/recommendations/{recommendation_id}",
     "/api/v1/models/{model_id}",
     "/api/v1/decisions/{engine}",
+    "/api/v1/graph/nodes/{node_id}",
+    "/api/v1/graph/nodes/{node_id}/neighbours",
+    "/api/v1/graph/path",
 }
 
 
@@ -80,9 +89,9 @@ def _operations(spec: dict) -> Iterator[tuple[str, str, dict]]:
 # ------------------------------------------------------------ surface
 
 
-def test_the_documented_surface_is_exactly_the_20_endpoints(spec):
+def test_the_documented_surface_is_exactly_the_25_endpoints(spec):
     assert set(spec["paths"]) == EXPECTED_PATHS
-    assert sum(1 for _ in _operations(spec)) == 20
+    assert sum(1 for _ in _operations(spec)) == 25
 
 
 def test_every_operation_has_a_summary_and_a_description(spec):

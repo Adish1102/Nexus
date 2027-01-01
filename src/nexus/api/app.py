@@ -30,6 +30,13 @@ GET /api/v1/decisions                    5 decision artefacts + sha256 (auth, Ta
 GET /api/v1/decisions/{engine}           one artefact payload (auth, Task 7.5)
 POST /api/v1/auth/login                  credentials → JWT (public, Task 7.6)
 GET /api/v1/auth/me                      caller's role/principal (auth, Task 7.6)
+POST /api/v1/ai/ask                      ask pipeline: RAG + Text-to-SQL (analyst+, Task 8.6)
+GET /api/v1/ai/schema                    readable warehouse schema (auth, Task 8.6)
+GET /api/v1/graph/stats                  per-label / per-type counts (auth, Task 9.5)
+GET /api/v1/graph/nodes                  browse one node label by id (auth, Task 9.5)
+GET /api/v1/graph/nodes/{node_id}        one node by natural id (auth, Task 9.5)
+GET /api/v1/graph/nodes/{node_id}/neighbours  centre node + adjacency (auth, Task 9.5)
+GET /api/v1/graph/path                   shortest path between two ids (auth, Task 9.5)
 
 Frontend (Task 7.8, Q3): once `cd frontend && npm install && npm run build`
 has produced frontend/dist/index.html, the app mounts it — browser
@@ -78,6 +85,7 @@ from nexus.api.routes import (
     analytics,
     auth,
     decisions,
+    graph,
     health,
     inference,
     recommendations,
@@ -112,6 +120,11 @@ _ARTEFACT_503 = (
 )
 _WAREHOUSE_503 = "Warehouse unreachable (generic body)"
 _MODELS_503 = "Model bundle or metrics artefact unavailable (generic body)"
+_GRAPH_503 = "Neo4j unreachable or the statement failed (generic body)"
+_GRAPH_400 = (
+    "Unknown node label / relationship type, or an id that does not fit the label "
+    "(allowed values listed)"
+)
 
 _ERROR_RESPONSES: dict[str, dict[str, str]] = {
     "/health": {},
@@ -150,6 +163,22 @@ _ERROR_RESPONSES: dict[str, dict[str, str]] = {
         "503": "Knowledge base or AI provider unavailable (body = the full ask state)",
     },
     "/api/v1/ai/schema": {"503": _WAREHOUSE_503},
+    "/api/v1/graph/stats": {"503": _GRAPH_503},
+    "/api/v1/graph/nodes": {"400": _GRAPH_400, "503": _GRAPH_503},
+    "/api/v1/graph/nodes/{node_id}": {
+        "404": "No node with that id (ids containing '#' must be percent-encoded as %23)",
+        "503": _GRAPH_503,
+    },
+    "/api/v1/graph/nodes/{node_id}/neighbours": {
+        "400": _GRAPH_400,
+        "404": "Unknown centre node id",
+        "503": _GRAPH_503,
+    },
+    "/api/v1/graph/path": {
+        "400": _GRAPH_400,
+        "404": "No path between those ids within max_depth hops",
+        "503": _GRAPH_503,
+    },
 }
 
 
@@ -202,6 +231,13 @@ def _nexus_openapi(app: FastAPI) -> dict[str, Any]:
             "description": (
                 "Phase-8 ask pipeline (RAG + Text-to-SQL + LangGraph) and the "
                 "privilege-derived warehouse schema catalog"
+            ),
+        },
+        {
+            "name": "graph",
+            "description": (
+                "Phase-9 knowledge graph reads: stats, label browse, node lookup, "
+                "adjacency and bounded shortest paths (read-only, ADR-049)"
             ),
         },
     ]
@@ -305,6 +341,7 @@ def create_app(
     app.include_router(inference.router)
     app.include_router(decisions.router)
     app.include_router(ai.router)
+    app.include_router(graph.router)
 
     @app.get("/", include_in_schema=False)
     def root(request: Request) -> Any:

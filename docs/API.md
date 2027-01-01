@@ -78,6 +78,11 @@ characters.
 | GET | `/api/v1/decisions/{engine}` | viewer+ | one artefact's provenance + payload |
 | POST | `/api/v1/ai/ask` | **analyst+** | run the ask pipeline: RAG retrieval, guarded SQL, offline answer |
 | GET | `/api/v1/ai/schema` | viewer+ | readable warehouse schema catalog (privilege-derived) |
+| GET | `/api/v1/graph/stats` | viewer+ | node/relationship counts per label and type |
+| GET | `/api/v1/graph/nodes` | viewer+ | browse one node label, ordered by natural id |
+| GET | `/api/v1/graph/nodes/{node_id}` | viewer+ | one node by natural id (`?label=` narrows the lookup) |
+| GET | `/api/v1/graph/nodes/{node_id}/neighbours` | viewer+ | centre node + its adjacency (`rel_type`, `direction`, `limit`) |
+| GET | `/api/v1/graph/path` | viewer+ | bounded undirected shortest path between two ids |
 
 Query parameters, request bodies and response models are defined exactly in
 the OpenAPI schema; numeric bounds (e.g. `limit ≤ 1000`, `customer_ids`
@@ -86,8 +91,8 @@ the OpenAPI schema; numeric bounds (e.g. `limit ≤ 1000`, `customer_ids`
 ## Error semantics
 
 Every protected operation documents `401`; `POST /predictions` and
-`POST /ai/ask` additionally document `403`; the three lookup endpoints
-document `404`; every operation
+`POST /ai/ask` additionally document `403`; the six lookup endpoints
+(the three id/engine lookups and the three graph lookups) document `404`; every operation
 documents `500` (generic body) and — except `/health` and `/auth/me` — the
 dependency-failure codes its handlers can raise:
 
@@ -110,6 +115,15 @@ keep the same state body and only change the status: `400` for a statement
 the guardrails or the database rejected (`sql failed:`), `503` for an
 unavailable knowledge base or provider (`retrieval failed:` /
 `synthesis failed:`).
+
+The `/api/v1/graph/*` endpoints are read-only by construction (ADR-048/
+049): no caller-supplied Cypher — statements are fixed server-side,
+labels and relationship types are validated against the pinned tuples
+(`400` with the allowed list in the body), sessions open `READ_ACCESS`,
+and rows/time are bounded. Node ids containing `#` (the `Item`/`Payment`
+natural-key composites) must be percent-encoded as `%23` in the path.
+`503` covers Neo4j unreachable or a failed statement (generic bodies —
+the connection detail never leaves the server).
 
 ## Verification
 

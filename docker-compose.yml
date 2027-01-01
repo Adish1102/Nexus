@@ -23,6 +23,13 @@ services:
       NEO4J_server_memory_heap_initial__size: 512m
       NEO4J_server_memory_heap_max__size: 1G
       NEO4J_server_memory_pagecache_size: 512m
+      # Task 9.6 observation: the default transaction pool (70% of the 1G
+      # heap = 716.8 MiB) was hit by a single 50,000-node wipe batch in the
+      # relationship-dense region of the store (TransientError
+      # MemoryPoolOutOfMemoryError, 2.7 MiB over the limit). This is a
+      # ceiling, not a reservation — native allocation grows only as needed;
+      # the 9.3 single-transaction heap OOM stays fixed by CLEAR_BATCH_SIZE.
+      NEO4J_dbms_memory_transaction_total_max: 1536m
     volumes:
       - neo4j_data:/data
     healthcheck:
@@ -34,6 +41,53 @@ services:
       interval: 10s
       timeout: 10s
       retries: 18
+      start_period: 30s
+
+  # Phase 10, Task 10.3 (approved Q2): the API + SPA as a container.
+  # Additive only — the neo4j service above is untouched, and there is
+  # deliberately no depends_on: the API degrades gracefully without the
+  # graph (ADR-048), so `docker compose up api` stays API-only.
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: nexus-api
+    ports:
+      - "8000:8000" # python -m nexus.api --port 8000 (Dockerfile CMD)
+    environment:
+      # In-container topology: the warehouse is the host, Neo4j is a sibling
+      # service. Every other NEXUS_* value falls back to the same defaults
+      # .env.example ships; compose interpolates from the project-root .env
+      # when present, so a configured host needs no edits here.
+      NEXUS_DB_HOST: host.docker.internal
+      NEXUS_DB_PORT: ${NEXUS_DB_PORT:-5432}
+      NEXUS_DB_NAME: ${NEXUS_DB_NAME:-nexus}
+      NEXUS_DB_USER: ${NEXUS_DB_USER:-nexus_admin}
+      NEXUS_DB_PASSWORD: ${NEXUS_DB_PASSWORD:-change_me}
+      NEXUS_DB_RO_USER: ${NEXUS_DB_RO_USER:-nexus_readonly}
+      NEXUS_DB_RO_PASSWORD: ${NEXUS_DB_RO_PASSWORD:-change_me_too}
+      NEXUS_NEO4J_URI: bolt://neo4j:7687
+      NEXUS_NEO4J_USER: ${NEXUS_NEO4J_USER:-neo4j}
+      NEXUS_NEO4J_PASSWORD: ${NEXUS_NEO4J_PASSWORD:-change_me}
+      NEXUS_LOG_LEVEL: ${NEXUS_LOG_LEVEL:-INFO}
+    extra_hosts:
+      # Linux needs the explicit mapping; Docker Desktop provides it natively.
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      # Liveness only (/health never touches the DB): artefact presence is
+      # the contract the README documents; readiness stays an operator probe
+      # (GET /health/ready) so a down warehouse degrades instead of killing
+      # the container.
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
       start_period: 30s
 
 volumes:

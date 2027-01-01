@@ -217,15 +217,27 @@ def test_close_driver_clears_the_cache_and_never_opens_one(monkeypatch: pytest.M
 def test_facade_exports_the_runtime_surface() -> None:
     assert set(nexus.graph.__all__) == {
         "CONNECT_TIMEOUT_SECONDS",
+        "DEFAULT_LIMIT",
         "GraphConnectionError",
+        "GraphExecutionError",
+        "GraphGuardError",
+        "GraphQueryError",
+        "GraphResult",
+        "MAX_ROWS",
         "NODE_LABELS",
         "Neo4jSettings",
         "REL_TYPES",
         "build_graph",
         "close_driver",
         "get_driver",
+        "get_node",
         "get_settings",
+        "graph_stats",
+        "list_nodes",
+        "neighbours",
         "ping",
+        "run_cypher",
+        "shortest_path",
     }
     for name in nexus.graph.__all__:
         assert hasattr(nexus.graph, name), name
